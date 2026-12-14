@@ -16,7 +16,7 @@ try {
   const page = await app.firstWindow(); await page.waitForSelector('#provider option', {state: 'attached'});
   if (executablePath) console.log('Gebaute App:', await app.evaluate(({app}) => `${app.getVersion()}, gepackt: ${app.isPackaged}`));
   // New settings: Parakeet, Medizinisches Deutsch with the dictionary, correction on.
-  assert.equal(await page.locator('#speech-model').inputValue(), 'parakeet-ultra');
+  assert.equal(await page.locator('#speech-model').inputValue(), 'parakeet-ultra-hotwords');
   assert.equal(await page.locator('#speech-language').isDisabled(), false);
   assert.match(await page.locator('#speech-language-hint').textContent(), /medizinischen Wörterbuch/);
   assert.match(await page.locator('#processing-location').textContent(), /Parakeet Ultra · Sprache automatisch · Medizinisches Wörterbuch/);

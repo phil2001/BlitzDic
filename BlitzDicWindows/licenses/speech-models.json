@@ -9,14 +9,42 @@
       "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
     }
   },
-  "parakeet-ultra": {
-    "source": "https://huggingface.co/Masterx/parakeet-tdt-0.6b-ultra-onnx/tree/99b09f030a5a6efeaa13cf2cf54592100ce2c3f1",
+  "parakeet-ultra-sherpa": {
+    "source": "https://huggingface.co/moondream/parakeet-ultra/tree/73175eb7aeb0d82f1e2a6b53b3aabc10a90bcd0b",
+    "layout": "https://huggingface.co/selcukkubur/parakeet-ultra-mlx/tree/843a86eec74231585f784ae75c610b1884c47d9a (names and layout only)",
+    "conversion": "scripts/setup-parakeet-models.py: weights placed into https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3/tree/efc50ef64e15cfa5dbe63839e997725971181cc7, int8 quantized",
     "license": "CC-BY-4.0",
     "sha256": {
-      "config.json": "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466",
-      "decoder_joint-model.int8.onnx": "2276a335d4c8dc48686e931475a634595954956427d485830e1214c0d1a18d07",
-      "encoder-model.int8.onnx": "46e78f85f1ae43b43bd359889c966da5c7ca401df60a42eeffc2e7699b357ba6",
-      "vocab.txt": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+      "bpe.vocab": "41d5e71b3591642eff088151efd7acd4e750124cc0054c8ba9fa3245187a4804",
+      "decoder.int8.onnx": "56434217a8ea56236c514626ace4dea1c454ebf52f3d64b9c0776a465885298d",
+      "encoder.int8.onnx": "f6f471bb450e3096116fd1a5bd73da5af3901831824267560aa85ec2dca5ffd4",
+      "joiner.int8.onnx": "8a71aaccfdba3d451775507a889afd2257d2e754463fd81095a8c8f290f924c2",
+      "tokens.txt": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+    }
+  },
+  "parakeet-medical-de": {
+    "source": "https://huggingface.co/Mediform/parakeet-medical-de/tree/a0a2d335c5d8620ee5dee5acc615e6f8ae77bc13",
+    "conversion": "scripts/setup-parakeet-models.py: weights placed into https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3/tree/efc50ef64e15cfa5dbe63839e997725971181cc7, int8 quantized",
+    "license": "Apache-2.0 (fine-tune); base model NVIDIA Parakeet TDT 0.6B v3 CC-BY-4.0",
+    "sha256": {
+      "bpe.vocab": "41d5e71b3591642eff088151efd7acd4e750124cc0054c8ba9fa3245187a4804",
+      "decoder.int8.onnx": "da0416affb71b3b79d6e98ee4893acc85c37b87e930d59e5c19ae87d8381ee17",
+      "encoder.int8.onnx": "4faf61a73fe1bc653125caca34741a6f9a57b1b78610e22f66680308d3629ef8",
+      "joiner.int8.onnx": "fe41a42d46097bdf7d36a26eaeb569ed603d3dac951b79198b066f407dfd06f1",
+      "tokens.txt": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+    }
+  },
+  "whisper-turbo-de": {
+    "source": "https://huggingface.co/jimmymeister/whisper-large-v3-turbo-german-ct2/tree/cf135709e07f448230f9664393be5fe338d83ab3",
+    "original": "https://huggingface.co/primeline/whisper-large-v3-turbo-german",
+    "license": "Apache-2.0",
+    "bundled": false,
+    "sha256": {
+      "config.json": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e",
+      "model.bin": "5cbf337ed600d7c58100c131943827350ae866dfabdfb4c0ae80ef44bfe6d6e2",
+      "preprocessor_config.json": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+      "tokenizer.json": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+      "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
     }
   }
 }

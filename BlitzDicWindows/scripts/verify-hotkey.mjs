@@ -17,7 +17,7 @@ const cancelRewrite = process.env.BLITZDIC_TEST_ESCAPE_CANCEL === '1';
 const cancelSpeech = process.env.BLITZDIC_TEST_ESCAPE_CANCEL_ASR === '1';
 assert.ok(!cancelRewrite || escape, 'Cancellation fixture requires Escape control');
 assert.ok(!cancelSpeech || (escape && !cancelRewrite), 'ASR cancellation requires Escape without the rewrite fixture');
-assert.ok(['whisper', 'parakeet-ultra'].includes(preset));
+assert.ok(['whisper', 'parakeet-ultra', 'parakeet-ultra-hotwords', 'parakeet-medical-de'].includes(preset));
 const appRule = process.env.BLITZDIC_TEST_APP_RULE === '1';
 const explicitMode = process.env.BLITZDIC_TEST_EXPLICIT_MODE || '';
 assert.ok(!explicitMode || (appRule && ['clean', 'calm', 'emoji'].includes(explicitMode)));

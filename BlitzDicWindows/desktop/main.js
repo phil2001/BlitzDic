@@ -5,7 +5,7 @@ import { access } from 'node:fs/promises';
 import { PrivateStore } from '../src/store.js';
 import { windowsCrypto } from '../src/windows-storage.js';
 import { Dictation } from '../src/dictation.js';
-import { runSpeech, speechPresets, speechModel, WarmSpeech } from '../src/speech.js';
+import { runSpeech, speechPresets, speechModel, presetDirectory, WarmSpeech } from '../src/speech.js';
 import { providers, listModels, testConnection, validateConfig } from '../src/providers.js';
 import { modeForContext, normalizeWebsiteModes } from '../src/website-modes.js';
 import { Meetings } from '../src/meetings.js';
@@ -45,21 +45,24 @@ else app.whenReady().then(async () => {
   if (installed) { try { autostart((await store.settings()).startWithWindows); } catch {} }
   const pythonPath = app.isPackaged ? join(process.resourcesPath, 'speech-runtime/blitzdic-speech.exe') : join(root, '.runtime/venv/Scripts/python.exe');
   const modelRoot = app.isPackaged ? join(process.resourcesPath, 'models') : join(root, 'models');
+  // Models that are not in the installer (Whisper Turbo) are downloaded on request to the local,
+  // non-roaming profile; the installation folder may not be writable.
+  const downloadRoot = app.isPackaged ? join(process.env.LOCALAPPDATA || app.getPath('userData'), 'BlitzDic', 'models') : modelRoot;
   const speakerModelsAvailable = () => Promise.all(['model.int8.onnx', 'nemo_en_titanet_small.onnx']
     .map(file => access(join(modelRoot, 'diarization', file)))).then(() => true, () => false);
   // Transcriptions use a worker that has already loaded the selected model.
   speechWorkers = new WarmSpeech({ pythonPath });
   const transcribe = (request, options) => speechWorkers.run(request, options);
   const prepareSpeech = () => store.settings()
-    .then(settings => { speechWorkers.prepare(speechModel(settings.speech, modelRoot)); }, () => {});
+    .then(settings => { speechWorkers.prepare(speechModel(settings.speech, modelRoot, downloadRoot)); }, () => {});
   // Field capture before a recording and insertion after it, without a process start.
   targets = new TargetService({ pythonPath });
   // Windows spell checker as a guard for the term correction (only asked when a correction is proposed).
   const misspelled = async (words, language) =>
     (await targets.request({ action: 'spell-check', words, language }, { timeoutMs: 5000 })).misspelled;
-  flow = new Dictation({ store, modelRoot, pythonPath, transcribe, misspelled });
+  flow = new Dictation({ store, modelRoot, downloadRoot, pythonPath, transcribe, misspelled });
   meetings = new Meetings({store});
-  liveNotes = new LiveNotes({modelRoot,pythonPath,recognize:transcribe,misspelled});
+  liveNotes = new LiveNotes({modelRoot,downloadRoot,pythonPath,recognize:transcribe,misspelled});
   indicator = new RecordingIndicator(() => { if (!window.isDestroyed()) window.webContents.send('stop-recording'); });
   await indicator.setEnabled((await store.settings()).recordingIndicator !== false);
   let insertionTarget = null, recording = false, capturePending = false, captureEpoch = 0;
@@ -273,10 +276,21 @@ else app.whenReady().then(async () => {
     return choice.canceled ? null : choice.filePaths[0];
   });
   handle('connection', config => testConnection(config));
-  handle('download', async preset => {
-    if (!speechPresets.some(p => p.id === preset)) throw new Error('Unbekanntes Modell.');
-    if (app.isPackaged) return { installed: true, bundled: true };
-    return runSpeech({ action: 'download', preset, modelDirectory: join(modelRoot, preset) }, { pythonPath, timeoutMs: 3600000 });
+  handle('download', async id => {
+    const preset = speechPresets.find(p => p.id === id);
+    if (!preset) throw new Error('Unbekanntes Modell.');
+    if (app.isPackaged && !preset.download) return { installed: true, bundled: true };
+    const result = await runSpeech({ action: 'download', preset: id, modelDirectory: presetDirectory(preset, modelRoot, downloadRoot) },
+      { pythonPath, timeoutMs: 3600000 });
+    prepareSpeech();
+    return result;
+  });
+  handle('model-installed', async id => {
+    const preset = speechPresets.find(p => p.id === id);
+    if (!preset) return true;
+    const directory = presetDirectory(preset, modelRoot, downloadRoot);
+    const required = preset.engine === 'whisper' ? ['model.bin'] : ['encoder.int8.onnx'];
+    return Promise.all(required.map(file => access(join(directory, file)))).then(() => true, () => false);
   });
   handle('import', async mode => {
     if (meetings.active) throw new Error('Bitte die Meeting-Zusammenfassung abwarten oder abbrechen.');

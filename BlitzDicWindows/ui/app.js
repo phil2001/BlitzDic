@@ -471,9 +471,31 @@ $('speech-profile').onchange = attempt(async () => {
   settings.speech.medicalProfile = $('speech-profile').value; updateLocation();
   await save(); status('Fachgebiet gespeichert.');
 });
-$('speech-model').onchange = attempt(async () => { settings.speech.preset = $('speech-model').value; updateLocation(); await save(); });
+$('speech-model').onchange = attempt(async () => { settings.speech.preset = $('speech-model').value; updateLocation(); await save(); await updateDownload(); });
+// What each preset is, shown under the selection so models can be compared knowingly.
+const modelHints = {
+  'parakeet-ultra-hotwords': 'Parakeet Ultra mit Fachbegriffliste: eigene Begriffe aus Einstellungen und bei „Medizinisches Deutsch“ häufige allgemeinmedizinische Diagnosen und Präparate werden bei der Erkennung bevorzugt (sherpa-onnx, Beam-Suche). Etwas langsamer als ohne Liste.',
+  'parakeet-ultra': 'Parakeet Ultra ohne Fachbegriffliste (gleiches Modell, schnellste Variante).',
+  'parakeet-medical-de': 'Parakeet v3, von Mediform auf deutsche medizinische Sprache nachtrainiert (117 h Audio). Laut Mediform 11 % statt 26 % Wortfehler auf deren Testset; unabhängig nicht geprüft.',
+  whisper: 'OpenAI Whisper Small mit Kontexthinweis für das Fachgebiet.',
+  'whisper-turbo-de': 'Whisper large-v3-turbo, von primeLine auf Deutsch nachtrainiert. Genau, aber auf dem Prozessor deutlich langsamer als Parakeet (mehrere Sekunden pro Satz). Einmaliger Download, danach lokal.',
+};
+const presetLabels = { 'parakeet-ultra-hotwords': 'Parakeet Ultra mit Fachbegriffliste', 'parakeet-ultra': 'Parakeet Ultra', 'parakeet-medical-de': 'Parakeet Medizin DE',
+  whisper: 'Whisper Small', 'whisper-turbo-de': 'Whisper Turbo Deutsch', custom: 'Eigenes Modell' };
+let packaged = false, downloadable = new Set();
+async function updateDownload() {
+  const preset = $('speech-model').value;
+  $('speech-model-hint').textContent = modelHints[preset] ?? '';
+  if (preset === 'custom') return;
+  if (!packaged) { $('download').hidden = false; return; }
+  // In the installed app only models that are not bundled can be downloaded.
+  const needed = downloadable.has(preset) && !(await api['model-installed'](preset));
+  $('download').hidden = !needed;
+  $('model-download-info').textContent = needed ? 'Dieses Modell ist nicht im Installer enthalten. Internet wird nur für den Download benötigt; die Spracherkennung arbeitet anschließend lokal.' :
+    downloadable.has(preset) ? 'Das Modell ist heruntergeladen. Die Spracherkennung arbeitet lokal.' : 'Dieses Modell ist bereits enthalten. Die lokale Spracherkennung benötigt keine Internetverbindung und keine zusätzliche Installation.';
+}
 function updateLocation() {
-  const whisper = settings.speech.preset === 'whisper' || (settings.speech.preset === 'custom' && (settings.speech.engine || 'whisper') === 'whisper');
+  const whisper = settings.speech.preset.startsWith('whisper') || (settings.speech.preset === 'custom' && (settings.speech.engine || 'whisper') === 'whisper');
   const language = {de: 'Deutsch', en: 'Englisch', 'de-medical': 'Medizinisches Deutsch'}[settings.speech.language] || 'Medizinisches Deutsch';
   const medical = settings.speech.language === 'de-medical';
   const profile = settings.speech.medicalProfile === 'allgemeinmedizin';
@@ -483,13 +505,13 @@ function updateLocation() {
   $('speech-language-hint').textContent = whisper ? (medical ?
     `Sprache fest auf Deutsch. ${profile ? 'Ein allgemeinmedizinischer Kontexthinweis mit häufigen Diagnosen und Präparaten' : 'Ein medizinischer Kontexthinweis'} und eigene Begriffe aus Einstellungen unterstützen Whisper.${dictionary} Kein separat medizinisch trainiertes Modell; Fachbegriffe, Zahlen und Einheiten prüfen.` :
     `Sprache fest auf ${language}; keine automatische Sprachauswahl.`) :
-    (medical ? `Parakeet erkennt die Sprache selbst.${dictionary} Das Fachgebiet wirkt nur bei Whisper. Kein medizinisch trainiertes Modell; Fachbegriffe, Zahlen und Einheiten prüfen.` :
+    (medical ? `Parakeet erkennt die Sprache selbst.${dictionary} ${settings.speech.preset === 'parakeet-ultra-hotwords' ? 'Das Fachgebiet liefert hier die Fachbegriffliste.' : 'Das Fachgebiet wirkt nur bei Whisper und bei Parakeet mit Fachbegriffliste.'} ${settings.speech.preset === 'parakeet-medical-de' ? 'Medizinisch nachtrainiertes Modell' : 'Kein medizinisch trainiertes Modell'}; Fachbegriffe, Zahlen und Einheiten prüfen.` :
       'Parakeet erkennt die Sprache selbst. Diese Auswahl bestimmt nur, ob das medizinische Wörterbuch zur Nachkorrektur verwendet wird (bei „Medizinisches Deutsch“).');
-  $('processing-location').textContent = `Spracherkennung: ${{ whisper: 'Whisper', 'parakeet-ultra': 'Parakeet Ultra', custom: 'Eigenes Modell' }[settings.speech.preset]} · ${whisper ? language : `Sprache automatisch${medical ? ' · Medizinisches Wörterbuch' : ''}`} · Lokal auf diesem Computer.`;
+  $('processing-location').textContent = `Spracherkennung: ${presetLabels[settings.speech.preset] ?? 'Eigenes Modell'} · ${whisper ? language : `Sprache automatisch${medical ? ' · Medizinisches Wörterbuch' : ''}`} · Lokal auf diesem Computer.`;
 }
 $('download').onclick = attempt(async () => {
   $('download').disabled = true; status('Modell wird heruntergeladen …');
-  try { await api.download($('speech-model').value); status('Modell ist bereit.'); } finally { $('download').disabled = false; }
+  try { await api.download($('speech-model').value); status('Modell ist bereit.'); } finally { $('download').disabled = false; await updateDownload(); }
 });
 function updateServerPlaceholder() {
   const provider = catalog[$('provider').value];
@@ -710,14 +732,15 @@ try {
   customBox.append(engineLabel, directory, choose, note); $('models').append(customBox);
   const customVisibility = () => { customBox.hidden = $('speech-model').value !== 'custom'; $('download').hidden = !customBox.hidden; };
   $('speech-model').addEventListener('change', customVisibility);
-  if (data.modelsBundled) { $('download').textContent = 'Beide Modelle sind enthalten'; $('download').disabled = true; $('model-download-info').textContent = 'Whisper und Parakeet Ultra sind bereits enthalten. Die lokale Spracherkennung benötigt keine Internetverbindung und keine zusätzliche Installation.'; }
+  packaged = data.modelsBundled === true;
+  downloadable = new Set((data.speechPresets ?? []).filter(p => p.download).map(p => p.id));
   for (const [id, provider] of Object.entries(catalog)) $('provider').add(new Option(provider.label, id));
   for (const id of ['provider', 'location', 'baseURL', 'model', 'apiKey']) $(id).value = settings.provider[id] || '';
   updateServerPlaceholder();
   $('mode').value = settings.mode; $('speech-model').value = settings.speech.preset;
   $('speech-language').value = settings.speech.language;
   $('speech-profile').value = settings.speech.medicalProfile ?? '';
-  customVisibility();
+  customVisibility(); await updateDownload();
   $('start-with-windows').checked = settings.startWithWindows !== false;
   if (!data.autostart?.available) $('start-with-windows-hint').textContent += ' Wirkt nur im installierten Programm.';
   else if (data.autostart.deactivated && settings.startWithWindows !== false)

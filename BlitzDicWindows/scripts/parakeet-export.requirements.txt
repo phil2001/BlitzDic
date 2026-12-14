@@ -1,0 +1,6 @@
+# Separate build-time environment for scripts/setup-parakeet-models.py; not part of the app runtime.
+# Pinned: the int8 quantization must reproduce the SHA-256 values in licenses/speech-models.json.
+huggingface-hub==2.4.0
+numpy==2.5.5
+onnx==1.23.2
+onnxruntime==1.31.1

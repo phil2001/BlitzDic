@@ -3,16 +3,58 @@ import assert from 'node:assert/strict';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
-import { runSpeech, speechPresets, speechModel, WarmSpeech } from '../src/speech.js';
+import { readFileSync } from 'node:fs';
+import { runSpeech, speechPresets, speechModel, presetDirectory, presetFolder, ownTerms, defaultSpeechPreset, WarmSpeech } from '../src/speech.js';
+import { defaultSettings, PrivateStore } from '../src/store.js';
 
-test('only requested speech families are preset', () => {
-  assert.deepEqual(speechPresets.map(p => p.id), ['whisper', 'parakeet-ultra']);
+test('only requested speech models are preset, Parakeet Ultra with hotwords first and default', () => {
+  assert.deepEqual(speechPresets.map(p => p.id),
+    ['parakeet-ultra-hotwords', 'parakeet-ultra', 'parakeet-medical-de', 'whisper', 'whisper-turbo-de']);
+  assert.equal(defaultSpeechPreset, 'parakeet-ultra-hotwords');
+  assert.equal(defaultSettings().speech.preset, defaultSpeechPreset);
+});
+
+test('both Parakeet Ultra presets share one model folder; only Whisper Turbo is downloaded', () => {
+  assert.equal(presetFolder('parakeet-ultra'), presetFolder('parakeet-ultra-hotwords'));
+  assert.deepEqual(speechPresets.filter(p => p.download).map(p => p.id), ['whisper-turbo-de']);
+  const turbo = speechPresets.find(p => p.id === 'whisper-turbo-de');
+  assert.equal(presetDirectory(turbo, 'bundled', 'downloads'), join('downloads', 'whisper-turbo-de'));
+  assert.equal(presetDirectory(speechPresets[0], 'bundled', 'downloads'), join('bundled', 'parakeet-ultra-sherpa'));
+});
+
+test('every preset folder is in the model manifest; bundled ones are packaged', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../licenses/speech-models.json', import.meta.url), 'utf8'));
+  const builder = readFileSync(new URL('../electron-builder.yml', import.meta.url), 'utf8');
+  for (const preset of speechPresets) {
+    const entry = manifest[preset.directory];
+    assert.ok(entry, preset.id);
+    assert.equal(entry.bundled !== false, !preset.download, preset.id);
+    assert.equal(builder.includes(`from: models/${preset.directory}\n`), !preset.download, preset.id);
+  }
+  // The worker checks a download against the same SHA-256 values.
+  const worker = readFileSync(new URL('../speech/worker.py', import.meta.url), 'utf8');
+  for (const [name, digest] of Object.entries(manifest['whisper-turbo-de'].sha256)) assert.ok(worker.includes(`"${name}": "${digest}"`), name);
+});
+
+test('own terms and replacement spellings become hotwords', () => {
+  assert.deepEqual(ownTerms({ customTerms: ['Dr. Gruber', ' ', 'Apixaban'], replacements: [{ spoken: 'x', written: 'Apixaban' }, { written: 'Xarelto' }] }),
+    ['Dr. Gruber', 'Apixaban', 'Xarelto']);
+  assert.deepEqual(ownTerms(undefined), []);
+});
+
+test('the former default Parakeet Ultra moves once to the hotword variant', async () => {
+  const plain = { encrypt: async text => Buffer.from(text), decrypt: async data => data.toString() };
+  const store = (saved) => Object.assign(new PrivateStore('unused', plain), { read: async () => saved });
+  assert.equal((await store({ speech: { preset: 'parakeet-ultra' } }).settings()).speech.preset, 'parakeet-ultra-hotwords');
+  assert.equal((await store({ speech: { preset: 'whisper' } }).settings()).speech.preset, 'whisper');
+  // Chosen again after the move: stays.
+  assert.equal((await store({ speechModelLayout: 2, speech: { preset: 'parakeet-ultra' } }).settings()).speech.preset, 'parakeet-ultra');
 });
 
 const fakeWorker = fileURLToPath(new URL('../scripts/fake-speech-worker.mjs', import.meta.url));
 const pool = (options = {}) => new WarmSpeech({ pythonPath: process.execPath, script: fakeWorker, ...options });
 const whisper = { engine: 'whisper', modelDirectory: join('models', 'whisper') };
-const parakeet = { engine: 'parakeet', modelDirectory: join('models', 'parakeet-ultra') };
+const parakeet = { engine: 'sherpa', modelDirectory: join('models', 'parakeet-ultra-sherpa') };
 const transcribe = (model, extra = {}) => ({ action: 'transcribe', ...model, ...extra });
 
 test('speech model matches the engine and directory a dictation request names', () => {
@@ -55,7 +97,7 @@ test('a different model starts cold, ends the unused worker and warms the new mo
     const result = await speech.run(transcribe(parakeet));
     assert.equal(result.preloaded, null);
     assert.equal(old.killed, true);
-    assert.ok(speech.warm.key.startsWith('parakeet'));
+    assert.ok(speech.warm.key.startsWith('sherpa'));
   } finally { speech.destroy(); }
 });
 
@@ -65,7 +107,7 @@ test('changing the selected model replaces the warm worker', () => {
     speech.prepare(whisper); const old = speech.warm.child;
     speech.prepare(parakeet);
     assert.equal(old.killed, true);
-    assert.ok(speech.warm.key.startsWith('parakeet'));
+    assert.ok(speech.warm.key.startsWith('sherpa'));
   } finally { speech.destroy(); }
 });
 
@@ -159,10 +201,10 @@ test('cancel before launch does not create a worker', () => {
 });
 
 // Explicit opt-in: real CPU inference with downloaded model weights, no mocks.
-for (const preset of ['whisper', 'parakeet-ultra']) {
+for (const preset of ['whisper', 'parakeet-ultra', 'parakeet-ultra-hotwords']) {
   test(`offline Windows inference: ${preset}`, { skip: process.env.BLITZDIC_ASR_TEST !== '1' }, async () => {
     const result = await runSpeech({ action: 'transcribe', preset,
-      modelDirectory: resolve('models', preset), audioPath: resolve('.runtime/test-speech.wav'),
+      modelDirectory: resolve('models', presetFolder(preset)), audioPath: resolve('.runtime/test-speech.wav'),
     }, { pythonPath: resolve('.runtime/venv/Scripts/python.exe') });
     assert.match(result.text.toLowerCase(), /local speech recognition test/);
     assert.match(result.text.toLowerCase(), /meeting starts tomorrow/);
@@ -173,7 +215,7 @@ for (const preset of ['whisper', 'parakeet-ultra']) {
   test(`offline Windows inference with preloaded model: ${preset}`, { skip: process.env.BLITZDIC_ASR_TEST !== '1' }, async t => {
     const pythonPath = resolve(process.env.BLITZDIC_TEST_RUNTIME || '.runtime/venv/Scripts/python.exe');
     const engine = speechPresets.find(p => p.id === preset).engine;
-    const request = { action: 'transcribe', preset, engine, modelDirectory: resolve('models', preset),
+    const request = { action: 'transcribe', preset, engine, modelDirectory: resolve('models', presetFolder(preset)),
       audioPath: resolve('.runtime/test-speech.wav') };
     let started = performance.now();
     await runSpeech(request, { pythonPath });

@@ -1,7 +1,6 @@
 import {randomUUID} from 'node:crypto';
-import {join} from 'node:path';
 import {complete,validateConfig} from './providers.js';
-import {runSpeech,speechPresets} from './speech.js';
+import {runSpeech,speechPresets,presetDirectory,ownTerms} from './speech.js';
 import {rewrite} from './modes.js';
 import {correctRecognized} from './term-correction.js';
 
@@ -39,8 +38,8 @@ function audioBuffer(value,echoFilter) {
 }
 
 export class LiveNotes {
-  constructor({modelRoot,pythonPath,recognize=runSpeech,generate=complete,now=Date.now,misspelled=null}) {
-    Object.assign(this,{modelRoot,pythonPath,recognize,generate,now,misspelled});this.session=null;
+  constructor({modelRoot,downloadRoot=modelRoot,pythonPath,recognize=runSpeech,generate=complete,now=Date.now,misspelled=null}) {
+    Object.assign(this,{modelRoot,downloadRoot,pythonPath,recognize,generate,now,misspelled});this.session=null;
   }
   start(settings,{echoFilter=false}={}) {
     if(this.session&&!this.session.stopped)throw new Error('Live-Notizen sind bereits aktiv.');
@@ -48,7 +47,7 @@ export class LiveNotes {
     const config=validateConfig(structuredClone(settings.provider));
     const snapshot=structuredClone(settings),preset=speechPresets.find(p=>p.id===snapshot.speech.preset);
     if(!preset&&snapshot.speech.preset!=='custom')throw new Error('Unbekanntes Sprachmodell.');
-    const directory=preset?join(this.modelRoot,preset.id):snapshot.speech.modelDirectory;
+    const directory=preset?presetDirectory(preset,this.modelRoot,this.downloadRoot):snapshot.speech.modelDirectory;
     if(!directory)throw new Error('Lokalen Sprachmodellordner auswählen.');
     this.session={id:randomUUID(),config,snapshot,preset,directory,echoFilter:echoFilter===true,echoWarning:'',notes:'',catchUp:'',pending:'',stretches:[],problem:'',incomplete:false,updatedAt:null,stopped:false};
     return this.state();
@@ -79,7 +78,7 @@ export class LiveNotes {
       try {
         signal.throwIfAborted();
         const recognized=await this.recognize({action:s.echoFilter?'transcribe-meeting':'transcribe',preset:s.preset?.id,engine:s.preset?.engine??s.snapshot.speech.engine,
-          modelDirectory:s.directory,language:s.snapshot.speech.language,
+          modelDirectory:s.directory,language:s.snapshot.speech.language,ownTerms:ownTerms(s.snapshot.modeSettings),
           ...(s.snapshot.speech.language==='de-medical'?{medicalTerms:s.snapshot.modeSettings.customTerms??[],medicalProfile:s.snapshot.speech.medicalProfile??''}:{}),
           audioBase64:audio.toString('base64')},{pythonPath:this.pythonPath,signal});
         signal.throwIfAborted();if(typeof recognized.text!=='string')throw new Error('Ungültiges Live-Transkript.');

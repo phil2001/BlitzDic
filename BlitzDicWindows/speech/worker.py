@@ -39,12 +39,99 @@ def load_parakeet(directory):
     return onnx_asr.load_model('nemo-parakeet-tdt-0.6b-v3', directory, quantization='int8',
                               sess_options=sess_options, providers=['CPUExecutionProvider'])
 
+
+SHERPA_ENGINES = ('sherpa', 'sherpa-hotwords')
+
+
+@lru_cache(maxsize=2)
+def load_sherpa(directory, hotwords):
+    """Parakeet in sherpa-onnx layout; with hotwords, beam search can favour listed terms."""
+    import sherpa_onnx
+    from cpu_threads import inference_threads
+    root = Path(directory)
+    options = {'decoding_method': 'greedy_search'}
+    if hotwords:
+        # Hotwords arrive per request (create_stream); the vocabulary turns them into tokens.
+        options = {'decoding_method': 'modified_beam_search', 'max_active_paths': 4, 'hotwords_score': 1.5,
+                   'modeling_unit': 'bpe', 'bpe_vocab': str(root / 'bpe.vocab')}
+    return sherpa_onnx.OfflineRecognizer.from_transducer(
+        encoder=str(root / 'encoder.int8.onnx'), decoder=str(root / 'decoder.int8.onnx'),
+        joiner=str(root / 'joiner.int8.onnx'), tokens=str(root / 'tokens.txt'),
+        model_type='nemo_transducer', feature_dim=128, num_threads=inference_threads(),
+        provider='cpu', **options)
+
+
+class SherpaModel:
+    """Gives a sherpa recognizer the recognize() interface the chunked loop below uses.
+
+    Each chunk gets 0.5 s of silence before and after: without it Parakeet Medizin DE
+    (Mediform) returned no text for speech that starts right at the first sample
+    (1 of 10 test sentences; padding 0.25 s or more fixed it, other models unaffected).
+    """
+    PAD_SECONDS = 0.5
+
+    def __init__(self, recognizer, hotwords, timed=False):
+        self.recognizer, self.hotwords, self.timed = recognizer, hotwords, timed
+
+    def with_timestamps(self):
+        # Same token text and start times (seconds) as onnx-asr, so word_timing.py applies.
+        return SherpaModel(self.recognizer, self.hotwords, True)
+
+    def recognize(self, chunk, sample_rate):
+        stream = None
+        if self.hotwords:
+            try:
+                stream = self.recognizer.create_stream(self.hotwords)
+            except Exception:
+                stream = None  # A term the vocabulary cannot encode must not stop the dictation.
+        if stream is None:
+            stream = self.recognizer.create_stream()
+        import numpy as np
+        pad = np.zeros(int(self.PAD_SECONDS * sample_rate), dtype=np.float32)
+        stream.accept_waveform(sample_rate, np.concatenate([pad, np.asarray(chunk, dtype=np.float32), pad]))
+        self.recognizer.decode_stream(stream)
+        if self.timed:
+            from types import SimpleNamespace
+            result = stream.result
+            # Times relative to the chunk, not to the added silence.
+            times = [max(0.0, float(at) - self.PAD_SECONDS) for at in result.timestamps]
+            return SimpleNamespace(text=result.text, tokens=list(result.tokens), timestamps=times)
+        return stream.result.text
+
+
 PRESETS = {
     "whisper": {"repo": "Systran/faster-whisper-small", "engine": "whisper",
                 "revision": "536b0662742c02347bc0e980a01041f333bce120"},
-    "parakeet-ultra": {"repo": "Masterx/parakeet-tdt-0.6b-ultra-onnx", "engine": "parakeet",
-                       "revision": "99b09f030a5a6efeaa13cf2cf54592100ce2c3f1"},
+    # Third-party CTranslate2 conversion of primeline/whisper-large-v3-turbo-german; not bundled.
+    "whisper-turbo-de": {"repo": "jimmymeister/whisper-large-v3-turbo-german-ct2", "engine": "whisper",
+                         "revision": "cf135709e07f448230f9664393be5fe338d83ab3",
+                         # Same values as licenses/speech-models.json (checked by test/speech.test.js).
+                         "sha256": {
+                             "config.json": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e",
+                             "model.bin": "5cbf337ed600d7c58100c131943827350ae866dfabdfb4c0ae80ef44bfe6d6e2",
+                             "preprocessor_config.json": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+                             "tokenizer.json": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+                             "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
+                         }},
+    # Converted at build time (scripts/setup-parakeet-models.py); nothing to download here.
+    "parakeet-ultra": {"engine": "sherpa"},
+    "parakeet-ultra-hotwords": {"engine": "sherpa-hotwords"},
+    "parakeet-medical-de": {"engine": "sherpa"},
 }
+
+
+def verify_files(root, expected):
+    """A downloaded model is only kept when every file matches the pinned SHA-256."""
+    import hashlib
+    for name, digest in expected.items():
+        sha = hashlib.sha256()
+        with open(root / name, 'rb') as file:
+            for block in iter(lambda: file.read(1 << 20), b''):
+                sha.update(block)
+        if sha.hexdigest() != digest:
+            for other in expected:
+                (root / other).unlink(missing_ok=True)
+            raise ValueError(f'Prüfsumme stimmt nicht: {name}. Download verworfen, bitte erneut versuchen.')
 
 
 def preload(engine, directory):
@@ -55,6 +142,8 @@ def preload(engine, directory):
         load_whisper(root)
     elif engine == 'parakeet':
         load_parakeet(root)
+    elif engine in SHERPA_ENGINES:
+        load_sherpa(root, engine == 'sherpa-hotwords')
     else:
         raise ValueError("Unbekannte Spracherkennungs-Engine.")
 
@@ -95,18 +184,20 @@ def run(request):
     root = Path(request["modelDirectory"]).resolve()
     preset = PRESETS.get(request.get("preset"))
     engine = preset["engine"] if preset else request.get("engine")
-    if engine not in ("whisper", "parakeet"):
+    if engine not in ("whisper", "parakeet") + SHERPA_ENGINES:
         raise ValueError("Unbekannte Spracherkennungs-Engine.")
     if request["action"] == "download":
         from huggingface_hub import snapshot_download
-        repo = preset["repo"] if preset else request.get("repository")
+        repo = preset.get("repo") if preset else request.get("repository")
         if not repo:
-            raise ValueError("Modell-Repository fehlt.")
+            raise ValueError("Dieses Modell wird beim Erstellen der App umgewandelt und nicht heruntergeladen.")
         patterns = (["config.json", "model.bin", "tokenizer.json", "vocabulary.*", "preprocessor_config.json"]
                     if engine == "whisper" else
                     ["config.json", "vocab.txt", "encoder-model.int8.onnx", "decoder_joint-model.int8.onnx"])
         snapshot_download(repo, local_dir=str(root), allow_patterns=patterns,
                           revision=preset["revision"] if preset else request.get("revision"))
+        if preset and preset.get("sha256"):
+            verify_files(root, preset["sha256"])
         return {"installed": True, "directory": str(root), "repository": repo}
     if request["action"] != "transcribe":
         raise ValueError("Unbekannte Aktion.")
@@ -137,10 +228,15 @@ def run(request):
     import numpy as np
     from audio_decode import decode_audio
     waveform, rate = decode_audio(audio)
-    model = load_parakeet(str(root))
+    timed = request.get('wordTimestamps') is True
+    if engine in SHERPA_ENGINES:
+        from language_options import hotwords
+        terms = hotwords(request) if engine == 'sherpa-hotwords' else ''
+        model = SherpaModel(load_sherpa(str(root), engine == 'sherpa-hotwords'), terms)
+    else:
+        model = load_parakeet(str(root))
     # Bound encoder memory. Prefer a quiet boundary near 20 seconds.
     items, words = [], []
-    timed = request.get('wordTimestamps') is True
     if timed:
         model = model.with_timestamps()
     start = 0

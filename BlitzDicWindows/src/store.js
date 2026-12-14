@@ -5,7 +5,7 @@ export const medicalProfiles = ['allgemeinmedizin', ''];
 export const defaultSettings = () => ({
   version: 1,
   // medicalProfile: Whisper hint text for Medizinisches Deutsch ('' = general medical hint).
-  speech: { preset: 'parakeet-ultra', language: 'de-medical', medicalProfile: 'allgemeinmedizin', microphone: '' },
+  speech: { preset: 'parakeet-ultra-hotwords', language: 'de-medical', medicalProfile: 'allgemeinmedizin', microphone: '' },
   provider: { provider: 'ollama', location: 'local', baseURL: 'http://127.0.0.1:11434/v1', model: '', apiKey: '' },
   mode: 'verbatim', modeSettings: { customTerms: [], replacements: [] },
   appModes: [],
@@ -13,6 +13,8 @@ export const defaultSettings = () => ({
   // Alt+Space starts Wortgenau; the digit after it (Alt held) picks the other writing modes.
   shortcuts: { verbatim: 'Alt+Space', clean: 'Alt+Space+1', calm: 'Alt+Space+2', emoji: 'Alt+Space+3' },
   shortcutLayout: 2,
+  // 2: Parakeet Ultra with the hotword list became the default speech model.
+  speechModelLayout: 2,
   historyEnabled: true, historyLimit: 100,
   recordingIndicator: true,
   muteOutputWhileRecording: false,
@@ -56,11 +58,13 @@ export class PrivateStore {
     // Migrate the former automatic/empty preference to the requested German default.
     if (!['de', 'en', 'de-medical'].includes(speech.language)) speech.language = 'de-medical';
     if (!medicalProfiles.includes(speech.medicalProfile)) speech.medicalProfile = defaults.speech.medicalProfile;
+    // The former default Parakeet Ultra moves once to the new default with the hotword list.
+    if ((saved.speechModelLayout ?? 1) < 2 && speech.preset === 'parakeet-ultra') speech.preset = defaults.speech.preset;
     // Untouched former defaults move to the new keys once; own shortcuts stay as they are.
     const legacy = (saved.shortcutLayout ?? 1) < 2 && saved.shortcuts &&
       Object.entries(legacyShortcuts).every(([mode, value]) => saved.shortcuts[mode] === value);
     const shortcuts = legacy ? defaults.shortcuts : saved.shortcuts ?? defaults.shortcuts;
-    return { ...defaults, ...saved, speech, provider: { ...defaults.provider, ...saved.provider }, shortcuts, shortcutLayout: 2 };
+    return { ...defaults, ...saved, speech, provider: { ...defaults.provider, ...saved.provider }, shortcuts, shortcutLayout: 2, speechModelLayout: 2 };
   }
   saveSettings(settings) { return this.update('settings', defaultSettings(), () => settings); }
   history() { return this.read('history', []); }

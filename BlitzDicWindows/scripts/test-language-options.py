@@ -40,6 +40,19 @@ class LanguageOptionsTests(unittest.TestCase):
                              'Medizinisches Diktat in deutscher Sprache.')
         self.assertEqual(whisper_language_options({'language': 'de', 'medicalProfile': 'allgemeinmedizin'}), {'language': 'de'})
 
+    def test_hotwords_own_terms_always_profile_terms_only_for_medical_german(self):
+        from language_options import hotwords, PROFILE_HOTWORDS, MAX_HOTWORDS
+        self.assertEqual(hotwords({'language': 'de', 'ownTerms': ['Dr. Gruber', ' a/b ', 'x:y', 7, 'dr. gruber']}),
+                         'Dr. Gruber/a b/x y')
+        self.assertEqual(hotwords({'language': 'en', 'medicalProfile': 'allgemeinmedizin'}), '')
+        medical = hotwords({'language': 'de-medical', 'medicalProfile': 'allgemeinmedizin',
+                            'ownTerms': ['Apixaban'], 'medicalTerms': ['Apixaban', 'Befund']}).split('/')
+        self.assertEqual(medical[:2], ['Apixaban', 'Befund'])
+        self.assertEqual(len(medical), len(set(medical)))
+        self.assertIn('Bisoprolol', medical)
+        self.assertEqual(len(hotwords({'language': 'de', 'ownTerms': [f'T{i}' for i in range(500)]}).split('/')), MAX_HOTWORDS)
+        self.assertLess(len(PROFILE_HOTWORDS['allgemeinmedizin']), 60)
+
 
 if __name__ == '__main__':
     unittest.main()

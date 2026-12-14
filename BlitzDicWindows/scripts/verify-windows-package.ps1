@@ -58,7 +58,8 @@ if ($PSCmdlet.ParameterSetName -eq 'Recording') {
 }
 
 foreach ($preset in @('whisper', 'parakeet-ultra')) {
-    $modelDirectory = Join-Path $resources "models\$preset"
+    $folder = @{ 'parakeet-ultra' = 'parakeet-ultra-sherpa' }[$preset]; if (!$folder) { $folder = $preset }
+    $modelDirectory = Join-Path $resources "models\$folder"
     if (!(Test-Path -LiteralPath $modelDirectory -PathType Container)) {
         throw "Mitgelieferter Modellordner fehlt: $modelDirectory"
     }
