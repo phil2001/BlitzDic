@@ -289,7 +289,8 @@ else app.whenReady().then(async () => {
     const preset = speechPresets.find(p => p.id === id);
     if (!preset) return true;
     const directory = presetDirectory(preset, modelRoot, downloadRoot);
-    const required = preset.engine === 'whisper' ? ['model.bin'] : ['encoder.int8.onnx'];
+    // A download counts only once worker.py has verified every file and written the marker.
+    const required = preset.download ? ['.blitzdic-verified'] : preset.engine === 'whisper' ? ['model.bin'] : ['encoder.int8.onnx'];
     return Promise.all(required.map(file => access(join(directory, file)))).then(() => true, () => false);
   });
   handle('import', async mode => {

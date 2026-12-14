@@ -121,8 +121,13 @@ PRESETS = {
 
 
 def verify_files(root, expected):
-    """A downloaded model is only kept when every file matches the pinned SHA-256."""
+    """A downloaded model is only kept when every file matches the pinned SHA-256.
+
+    The marker file tells the app the download is complete; an interrupted one has none.
+    """
     import hashlib
+    marker = root / '.blitzdic-verified'
+    marker.unlink(missing_ok=True)
     for name, digest in expected.items():
         sha = hashlib.sha256()
         with open(root / name, 'rb') as file:
@@ -132,6 +137,7 @@ def verify_files(root, expected):
             for other in expected:
                 (root / other).unlink(missing_ok=True)
             raise ValueError(f'Prüfsumme stimmt nicht: {name}. Download verworfen, bitte erneut versuchen.')
+    marker.write_text('ok\n', encoding='utf-8')
 
 
 def preload(engine, directory):
@@ -194,6 +200,7 @@ def run(request):
         patterns = (["config.json", "model.bin", "tokenizer.json", "vocabulary.*", "preprocessor_config.json"]
                     if engine == "whisper" else
                     ["config.json", "vocab.txt", "encoder-model.int8.onnx", "decoder_joint-model.int8.onnx"])
+        (root / '.blitzdic-verified').unlink(missing_ok=True)  # Until this download is verified.
         snapshot_download(repo, local_dir=str(root), allow_patterns=patterns,
                           revision=preset["revision"] if preset else request.get("revision"))
         if preset and preset.get("sha256"):
