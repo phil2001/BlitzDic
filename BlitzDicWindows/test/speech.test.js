@@ -29,7 +29,8 @@ test('every preset folder is in the model manifest; bundled ones are packaged', 
     const entry = manifest[preset.directory];
     assert.ok(entry, preset.id);
     assert.equal(entry.bundled !== false, !preset.download, preset.id);
-    assert.equal(builder.includes(`from: models/${preset.directory}\n`), !preset.download, preset.id);
+    // Windows checkouts use CRLF line endings.
+    assert.equal(new RegExp(`from: models/${preset.directory}\\r?\\n`).test(builder), !preset.download, preset.id);
   }
   // The worker checks a download against the same SHA-256 values.
   const worker = readFileSync(new URL('../speech/worker.py', import.meta.url), 'utf8');
