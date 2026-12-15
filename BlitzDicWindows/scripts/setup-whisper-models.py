@@ -34,6 +34,10 @@ def main():
         TransformersConverter(REPO, copy_files=['preprocessor_config.json'], revision=REVISION).convert(
             str(work), quantization='int8')
         AutoTokenizer.from_pretrained(REPO, revision=REVISION).backend_tokenizer.save(str(work / 'tokenizer.json'))
+        # CTranslate2 writes these in text mode, so on Windows with CRLF; the manifest holds the LF form.
+        for name in ('config.json', 'vocabulary.json'):
+            path = work / name
+            path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n'))
         target = ROOT / 'models' / DIRECTORY
         if target.exists():
             shutil.rmtree(target)
