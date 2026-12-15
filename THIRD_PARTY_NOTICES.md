@@ -16,13 +16,34 @@ Copyright-Hinweise bleiben in LICENSE erhalten; die Git-Historie dokumentiert
   https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
 - Moondream Parakeet Ultra, Nachtraining, CC-BY-4.0:
   https://huggingface.co/moondream/parakeet-ultra
-- Masterx ONNX-Konvertierung, INT8-Quantisierung, CC-BY-4.0:
-  https://huggingface.co/Masterx/parakeet-tdt-0.6b-ultra-onnx
+- Mediform Parakeet Medical DE, medizinisches Nachtraining, Apache-2.0:
+  https://huggingface.co/Mediform/parakeet-medical-de
+- sherpa-onnx-Export von Parakeet v3 (k2-fsa, csukuangfj), CC-BY-4.0, als Vorlage
+  für Ultra und Mediform: https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3
+- MLX-Ausgaben, nur zum Zuordnen der Gewichte beim Erstellen verwendet:
+  https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v3 und
+  https://huggingface.co/selcukkubur/parakeet-ultra-mlx
 - CC-BY-4.0: https://creativecommons.org/licenses/by/4.0/
+- Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
 
-BlitzDic bündelt die festgelegten Konvertierungen unverändert. Konvertierung und
-Quantisierung stammen von den genannten Herausgebern. Es besteht keine behauptete
-Unterstützung oder Empfehlung durch diese Herausgeber.
+Parakeet Ultra und Parakeet Medizin DE werden beim Erstellen der App mit
+`BlitzDicWindows/scripts/setup-parakeet-models.py` umgewandelt: Die Gewichte der
+genannten Modelle ersetzen die Gewichte des sherpa-onnx-Exports, anschließend
+INT8-Quantisierung. Die Gewichte selbst bleiben unverändert. Whisper Small wird
+unverändert gebündelt.
+
+## Auf Wunsch heruntergeladenes Sprachmodell
+
+- primeLine Whisper large-v3-turbo German, Apache-2.0:
+  https://huggingface.co/primeline/whisper-large-v3-turbo-german
+- CTranslate2-Konvertierung von jimmymeister, Apache-2.0:
+  https://huggingface.co/jimmymeister/whisper-large-v3-turbo-german-ct2
+
+Es ist nicht im Installer enthalten und wird erst nach Klick auf „Modell
+herunterladen“ von Hugging Face geladen (festgelegter Stand, SHA-256 geprüft).
+
+Es besteht keine behauptete Unterstützung oder Empfehlung durch die genannten
+Herausgeber.
 
 ## Medizinisches Wörterbuch der Fachbegriff-Korrektur
 

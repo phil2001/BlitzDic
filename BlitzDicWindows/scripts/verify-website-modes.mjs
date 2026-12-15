@@ -26,7 +26,7 @@ const server=createServer(async(request,response)=>{
 server.listen(0,'127.0.0.1');await once(server,'listening');
 let context,dictation,keyboard,inspectWindow,ui;
 const preset=process.env.BLITZDIC_TEST_PRESET||'whisper',hold=process.env.BLITZDIC_TEST_HOLD==='1';
-assert.ok(['whisper','parakeet-ultra'].includes(preset));
+assert.ok(['whisper','parakeet-ultra','parakeet-ultra-hotwords','parakeet-medical-de'].includes(preset));
 try {
  if(process.env.BLITZDIC_WEBSITE_E2E==='1'){
   const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;

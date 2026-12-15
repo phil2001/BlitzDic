@@ -2,7 +2,7 @@ import {_electron as electron} from 'playwright';
 import {resolve} from 'node:path';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {runSpeech} from '../src/speech.js';
+import {runSpeech, presetFolder } from '../src/speech.js';
 const root = resolve(import.meta.dirname, '..');
 const env = {...process.env}; delete env.ELECTRON_RUN_AS_NODE;
 const fixture = (await readFile(`${root}/.runtime/test-speech.wav`)).toString('base64');
@@ -41,7 +41,7 @@ try {
   }, fixture);
   const results = [];
   for (const preset of ['whisper', 'parakeet-ultra']) {
-    const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${root}/models/${preset}`, audioBase64},
+    const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${root}/models/${presetFolder(preset)}`, audioBase64},
       {pythonPath: `${root}/.runtime/venv/Scripts/python.exe`});
     const evidence = {preset, expectedSentence: /local speech recognition test/i.test(result.text),
       expectedMeeting: /meeting starts tomorrow/i.test(result.text), characters: result.text.length};

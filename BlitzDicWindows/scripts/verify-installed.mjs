@@ -10,8 +10,9 @@ const executablePath = process.env.BLITZDIC_TEST_EXECUTABLE;
 if (!executablePath) throw new Error('BLITZDIC_TEST_EXECUTABLE muss auf die installierte BlitzDic.exe zeigen.');
 const resources = resolve(dirname(executablePath), 'resources');
 const licenseRoot = resolve(resources, 'licenses/dependencies');
-for (const relative of ['models/whisper/model.bin', 'models/parakeet-ultra/encoder-model.int8.onnx',
-  'models/parakeet-ultra/decoder_joint-model.int8.onnx', 'speech-runtime/blitzdic-speech.exe',
+for (const relative of ['models/whisper/model.bin', 'models/parakeet-ultra-sherpa/encoder.int8.onnx',
+  'models/parakeet-ultra-sherpa/decoder.int8.onnx', 'models/parakeet-ultra-sherpa/joiner.int8.onnx',
+  'models/parakeet-medical-de/encoder.int8.onnx', 'speech-runtime/blitzdic-speech.exe',
   'speech-runtime/_internal/blitzdic-uia.exe', 'licenses/dependencies/inventory.json'])
   await access(resolve(resources, relative));
 const inventory = JSON.parse(await readFile(resolve(resources, 'licenses/dependencies/inventory.json'), 'utf8'));

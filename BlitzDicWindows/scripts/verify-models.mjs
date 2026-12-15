@@ -6,7 +6,9 @@ import { resolve } from 'node:path';
 const manifest = JSON.parse(await readFile(new URL('../licenses/speech-models.json', import.meta.url), 'utf8'));
 const modelRoot = resolve(process.argv[2] || resolve(import.meta.dirname, '../models'));
 
-for (const [preset, { sha256 }] of Object.entries(manifest)) {
+for (const [preset, { sha256, bundled = true }] of Object.entries(manifest)) {
+  // Downloaded on request in the app (worker.py checks the same values after the download).
+  if (!bundled) continue;
   const directory = resolve(modelRoot, preset);
   const files = (await readdir(directory)).filter(name => name !== '.cache');
   if (files.length !== Object.keys(sha256).length || files.some(name => !Object.hasOwn(sha256, name))) {

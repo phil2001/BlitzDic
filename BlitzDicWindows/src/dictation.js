@@ -1,14 +1,14 @@
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
-import { runSpeech, speechPresets } from './speech.js';
+import { runSpeech, speechPresets, presetDirectory, ownTerms } from './speech.js';
 import { rewrite, modes } from './modes.js';
 import { correctRecognized } from './term-correction.js';
 
 // One task at a time. Cancellation keeps ownership until the worker has exited.
 export class Dictation extends EventEmitter {
-  constructor({ store, modelRoot, pythonPath, transcribe = runSpeech, rewriteText = rewrite, misspelled = null }) {
-    super(); Object.assign(this, { store, modelRoot, pythonPath, transcribe, rewriteText, misspelled });
+  constructor({ store, modelRoot, downloadRoot = modelRoot, pythonPath, transcribe = runSpeech, rewriteText = rewrite, misspelled = null }) {
+    super(); Object.assign(this, { store, modelRoot, downloadRoot, pythonPath, transcribe, rewriteText, misspelled });
     this.active = null; this.state = 'idle';
   }
   transition(state) { this.state = state; this.emit('state', state); }
@@ -24,7 +24,7 @@ export class Dictation extends EventEmitter {
       if (!Object.hasOwn(modes, mode)) throw new Error('Unbekannter Schreibmodus.');
       const preset = speechPresets.find(p => p.id === settings.speech.preset);
       if (!preset && settings.speech.preset !== 'custom') throw new Error('Unbekanntes Sprachmodell.');
-      const modelDirectory = preset ? join(this.modelRoot, preset.id) : settings.speech.modelDirectory;
+      const modelDirectory = preset ? presetDirectory(preset, this.modelRoot, this.downloadRoot) : settings.speech.modelDirectory;
       if (!modelDirectory) throw new Error('Bitte einen lokalen Modellordner auswählen.');
       this.transition('transcribing');
       const recognized = await this.transcribe({ action: echoFilter ? 'transcribe-meeting' : diarize ? 'transcribe-speakers' : 'transcribe', preset: preset?.id,
@@ -32,7 +32,7 @@ export class Dictation extends EventEmitter {
         ...(diarize ? {diarizationDirectory: join(this.modelRoot, 'diarization'), speakerCount} : {}),
         engine: preset?.engine ?? settings.speech.engine, modelDirectory,
         ...(Buffer.isBuffer(audioPath) ? { audioBase64: audioPath.toString('base64') } : { audioPath }),
-        language: settings.speech.language,
+        language: settings.speech.language, ownTerms: ownTerms(settings.modeSettings),
         ...(settings.speech.language === 'de-medical' ? {medicalTerms: settings.modeSettings.customTerms ?? [], medicalProfile: settings.speech.medicalProfile ?? ''} : {}),
       }, { pythonPath: this.pythonPath, signal });
       signal.throwIfAborted();

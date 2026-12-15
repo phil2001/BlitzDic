@@ -69,7 +69,7 @@ test('protected words are never the result of a correction', () => {
 
 test('settings choose the dictionary: own terms always, medical only for Medizinisches Deutsch', () => {
   const settings = defaultSettings();
-  assert.equal(settings.speech.preset, 'parakeet-ultra');
+  assert.equal(settings.speech.preset, 'parakeet-ultra-hotwords');
   assert.equal(settings.termCorrection, true);
   assert.equal(termCorrector({ ...settings, termCorrection: false }), null);
   assert.equal(termCorrector({ ...settings, speech: { ...settings.speech, language: 'de' } }), null);

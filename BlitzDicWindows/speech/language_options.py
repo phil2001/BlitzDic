@@ -14,6 +14,40 @@ PROFILES = {
 }
 
 
+# Hotwords for Parakeet with sherpa-onnx beam search: a short list. Each listed term makes its
+# token sequence more likely, so a long dictionary would push similar words into listed terms.
+PROFILE_HOTWORDS = {
+    'allgemeinmedizin': [
+        'Dysurie', 'Pollakisurie', 'Dyspnoe', 'Orthopnoe', 'Hypertonie', 'Vorhofflimmern', 'Hypercholesterinämie',
+        'Hypothyreose', 'Hyperthyreose', 'Lumbalgie', 'Cholezystolithiasis', 'Pneumonie', 'Bronchitis',
+        'Gastroenteritis', 'Diabetes mellitus', 'Niereninsuffizienz', 'Herzinsuffizienz', 'Leukozytose',
+        'Kreatinin', 'Ramipril', 'Bisoprolol', 'Metformin', 'Atorvastatin', 'Pantoprazol', 'Euthyrox',
+        'Xarelto', 'Eliquis', 'Apixaban', 'Rivaroxaban', 'Candesartan', 'Amlodipin', 'Novalgin', 'Mexalen',
+        'Parkemed', 'Seractil', 'Amoxicillin', 'Clavulansäure', 'Ibuprofen', 'Metamizol',
+    ],
+}
+MAX_HOTWORDS = 200
+
+
+def hotwords(request):
+    """Own terms always; for Medizinisches Deutsch also the profile's terms. '/'-separated for sherpa-onnx."""
+    request = prepare_language(request)
+    terms = list(request.get('ownTerms') or [])
+    if request.get('medicalGerman') is True:
+        terms += list(request.get('medicalTerms') or [])
+        terms += PROFILE_HOTWORDS.get(request.get('medicalProfile'), [])
+    seen, cleaned = set(), []
+    for term in terms:
+        if not isinstance(term, str):
+            continue
+        # "/" separates hotwords and ":" would set a score in sherpa-onnx.
+        term = ' '.join(term.replace('/', ' ').replace(':', ' ').split())[:60]
+        if term and term.casefold() not in seen:
+            seen.add(term.casefold())
+            cleaned.append(term)
+    return '/'.join(cleaned[:MAX_HOTWORDS])
+
+
 def prepare_language(request):
     if request.get('language') == 'de-medical':
         return {**request, 'language': 'de', 'medicalGerman': True}

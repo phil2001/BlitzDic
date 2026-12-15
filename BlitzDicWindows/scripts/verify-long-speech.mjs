@@ -2,7 +2,7 @@ import {resolve} from 'node:path';
 import {access, readFile} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
-import {runSpeech} from '../src/speech.js';
+import {runSpeech, presetFolder } from '../src/speech.js';
 const root = resolve(import.meta.dirname, '..');
 const modelRoot = process.env.BLITZDIC_TEST_MODEL_ROOT || `${root}/models`;
 const pythonPath = process.env.BLITZDIC_TEST_SPEECH_EXECUTABLE || `${root}/.runtime/venv/Scripts/python.exe`;
@@ -28,7 +28,7 @@ assert.ok(seconds > 60 && seconds < 600, `Unexpected fixture duration: ${seconds
 console.log(`Synthetic fixture: ${seconds.toFixed(1)} seconds`);
 for (const preset of ['whisper', 'parakeet-ultra']) {
   const start = Date.now();
-  const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${modelRoot}/${preset}`, audioPath},
+  const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${modelRoot}/${presetFolder(preset)}`, audioPath},
     {pythonPath});
   let position = -1;
   if (/\bpairs\b/i.test(result.text)) console.log(`SPELLING VARIATION: ${preset} used the homophone pairs for pears`);

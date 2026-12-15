@@ -2,23 +2,45 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { basename, join } from 'node:path';
 
+// directory: folder below the model root. Both Parakeet Ultra presets share one converted model.
+// download: not in the installer; fetched on request into the user's own model folder.
 export const speechPresets = Object.freeze([
-  { id: 'whisper', label: 'OpenAI Whisper', engine: 'whisper', repository: 'Systran/faster-whisper-small' },
-  { id: 'parakeet-ultra', label: 'Parakeet Ultra (NVIDIA / Moondream)', engine: 'parakeet', repository: 'Masterx/parakeet-tdt-0.6b-ultra-onnx' },
-]);
+  { id: 'parakeet-ultra-hotwords', label: 'Parakeet Ultra mit Fachbegriffliste (NVIDIA / Moondream)', engine: 'sherpa-hotwords', directory: 'parakeet-ultra-sherpa', source: 'moondream/parakeet-ultra' },
+  { id: 'parakeet-ultra', label: 'Parakeet Ultra (NVIDIA / Moondream)', engine: 'sherpa', directory: 'parakeet-ultra-sherpa', source: 'moondream/parakeet-ultra' },
+  { id: 'parakeet-medical-de', label: 'Parakeet Medizin DE (Mediform)', engine: 'sherpa', directory: 'parakeet-medical-de', source: 'Mediform/parakeet-medical-de' },
+  { id: 'whisper', label: 'OpenAI Whisper Small', engine: 'whisper', directory: 'whisper', source: 'Systran/faster-whisper-small' },
+  { id: 'whisper-turbo-de', label: 'Whisper large-v3-turbo Deutsch (primeLine)', engine: 'whisper', directory: 'whisper-turbo-de', source: 'primeline/whisper-large-v3-turbo-german', download: true },
+].map(Object.freeze));
+
+export const defaultSpeechPreset = 'parakeet-ultra-hotwords';
+export const speechEngines = Object.freeze(['whisper', 'parakeet', 'sherpa', 'sherpa-hotwords']);
+
+// Folder of a preset's model files below a model root (verification scripts use it).
+export const presetFolder = id => speechPresets.find(p => p.id === id)?.directory ?? id;
+
+// Bundled models live next to the app; downloaded ones in a folder the user can write to.
+export function presetDirectory(preset, modelRoot, downloadRoot = modelRoot) {
+  return join(preset.download ? downloadRoot : modelRoot, preset.directory);
+}
+
+// Terms the hotword model favours: own terms and the written form of own replacements.
+export function ownTerms(modeSettings) {
+  return [...new Set([...(modeSettings?.customTerms ?? []), ...(modeSettings?.replacements ?? []).map(r => r?.written)]
+    .filter(term => typeof term === 'string' && term.trim()))];
+}
 
 const workerScript = fileURLToPath(new URL('../speech/worker.py', import.meta.url));
 const transcriptionActions = new Set(['transcribe', 'transcribe-speakers', 'transcribe-meeting']);
 
 // Same engine and directory that Dictation and LiveNotes send with a request.
-export function speechModel(speech, modelRoot) {
+export function speechModel(speech, modelRoot, downloadRoot = modelRoot) {
   const preset = speechPresets.find(p => p.id === speech?.preset);
-  if (preset) return { engine: preset.engine, modelDirectory: join(modelRoot, preset.id) };
+  if (preset) return { engine: preset.engine, modelDirectory: presetDirectory(preset, modelRoot, downloadRoot) };
   if (speech?.preset === 'custom' && speech.modelDirectory) return { engine: speech.engine, modelDirectory: speech.modelDirectory };
   return null;
 }
 
-const modelKey = model => ['whisper', 'parakeet'].includes(model?.engine) &&
+const modelKey = model => speechEngines.includes(model?.engine) &&
   typeof model.modelDirectory === 'string' && model.modelDirectory ? `${model.engine}\n${model.modelDirectory}` : null;
 
 function spawnWorker(pythonPath, args = [], script = workerScript) {

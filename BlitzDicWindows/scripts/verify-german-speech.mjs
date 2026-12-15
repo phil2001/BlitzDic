@@ -1,13 +1,13 @@
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-import {runSpeech} from '../src/speech.js';
+import {runSpeech, presetFolder } from '../src/speech.js';
 const root = resolve(import.meta.dirname, '..');
 const pythonPath = process.env.BLITZDIC_TEST_SPEECH_EXECUTABLE || `${root}/.runtime/venv/Scripts/python.exe`;
 const modelRoot = process.env.BLITZDIC_TEST_MODEL_ROOT || `${root}/models`;
 const language = process.env.BLITZDIC_TEST_LANGUAGE || '';
 const timed = process.env.BLITZDIC_TEST_WORD_TIMESTAMPS === '1';
-for (const preset of ['whisper', 'parakeet-ultra']) {
-  const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${modelRoot}/${preset}`,
+for (const preset of ['whisper', 'parakeet-ultra', 'parakeet-ultra-hotwords', 'parakeet-medical-de']) {
+  const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${modelRoot}/${presetFolder(preset)}`,
     audioPath: `${root}/.runtime/german-speech-utf8.wav`, language, wordTimestamps: timed}, {pythonPath});
   console.log(`${preset} (synthetic German): ${result.text}`);
   assert.match(result.text, /Besprechung beginnt morgen/i);

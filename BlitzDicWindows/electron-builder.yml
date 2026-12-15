@@ -17,8 +17,11 @@ extraResources:
   - from: models/whisper
     to: models/whisper
     filter: ["**/*", "!.cache/**/*"]
-  - from: models/parakeet-ultra
-    to: models/parakeet-ultra
+  - from: models/parakeet-ultra-sherpa
+    to: models/parakeet-ultra-sherpa
+    filter: ["**/*", "!.cache/**/*"]
+  - from: models/parakeet-medical-de
+    to: models/parakeet-medical-de
     filter: ["**/*", "!.cache/**/*"]
   - from: dist/speech/blitzdic-speech
     to: speech-runtime

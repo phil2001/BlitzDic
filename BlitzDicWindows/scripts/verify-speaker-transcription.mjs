@@ -1,6 +1,6 @@
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-import {runSpeech} from '../src/speech.js';
+import {runSpeech, presetFolder } from '../src/speech.js';
 const root = resolve(import.meta.dirname, '..');
 const modelRoot = process.env.BLITZDIC_TEST_MODEL_ROOT || `${root}/models`;
 const pythonPath = process.env.BLITZDIC_TEST_SPEECH_EXECUTABLE || `${root}/.runtime/venv/Scripts/python.exe`;
@@ -19,7 +19,7 @@ assert.ok(result.segments.every((segment, index, all) => segment.text.trim() && 
 assert.match(result.text, /Sprecher 1:/);
 console.log(`PASS: diarization -> cached Whisper -> ${result.segments.length} labeled turns, four speaker IDs`);
 const parakeet = await runSpeech({action: 'transcribe-speakers', preset: 'parakeet-ultra', language: 'en',
-  modelDirectory: `${modelRoot}/parakeet-ultra`, diarizationDirectory: `${modelRoot}/diarization`,
+  modelDirectory: `${modelRoot}/${presetFolder('parakeet-ultra')}`, diarizationDirectory: `${modelRoot}/diarization`,
   audioPath: `${root}/.runtime/long-speech.wav`, speakerCount: 1},
   {pythonPath});
 assert.equal(parakeet.speakerCount, 1);
