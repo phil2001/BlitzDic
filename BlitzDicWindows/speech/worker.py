@@ -100,20 +100,8 @@ class SherpaModel:
 
 
 PRESETS = {
-    "whisper": {"repo": "Systran/faster-whisper-small", "engine": "whisper",
-                "revision": "536b0662742c02347bc0e980a01041f333bce120"},
-    # Third-party CTranslate2 conversion of primeline/whisper-large-v3-turbo-german; not bundled.
-    "whisper-turbo-de": {"repo": "jimmymeister/whisper-large-v3-turbo-german-ct2", "engine": "whisper",
-                         "revision": "cf135709e07f448230f9664393be5fe338d83ab3",
-                         # Same values as licenses/speech-models.json (checked by test/speech.test.js).
-                         "sha256": {
-                             "config.json": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e",
-                             "model.bin": "5cbf337ed600d7c58100c131943827350ae866dfabdfb4c0ae80ef44bfe6d6e2",
-                             "preprocessor_config.json": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
-                             "tokenizer.json": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
-                             "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
-                         }},
-    # Converted at build time (scripts/setup-parakeet-models.py); nothing to download here.
+    # Built in the installer by scripts/setup-*-models.py; nothing is downloaded at run time.
+    "whisper-turbo-de": {"engine": "whisper"},
     "parakeet-ultra": {"engine": "sherpa"},
     "parakeet-ultra-hotwords": {"engine": "sherpa-hotwords"},
     "parakeet-medical-de": {"engine": "sherpa"},
@@ -196,7 +184,7 @@ def run(request):
         from huggingface_hub import snapshot_download
         repo = preset.get("repo") if preset else request.get("repository")
         if not repo:
-            raise ValueError("Dieses Modell wird beim Erstellen der App umgewandelt und nicht heruntergeladen.")
+            raise ValueError("Dieses Modell ist im Installer enthalten und wird beim Erstellen der App umgewandelt, nicht heruntergeladen.")
         patterns = (["config.json", "model.bin", "tokenizer.json", "vocabulary.*", "preprocessor_config.json"]
                     if engine == "whisper" else
                     ["config.json", "vocab.txt", "encoder-model.int8.onnx", "decoder_joint-model.int8.onnx"])

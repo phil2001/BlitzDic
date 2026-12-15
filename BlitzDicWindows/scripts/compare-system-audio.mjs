@@ -40,7 +40,7 @@ try {
     } finally {window.comparisonRecorder.cancel(); await context.close();}
   }, fixture);
   const results = [];
-  for (const preset of ['whisper', 'parakeet-ultra']) {
+  for (const preset of ['whisper-turbo-de', 'parakeet-ultra']) {
     const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${root}/models/${presetFolder(preset)}`, audioBase64},
       {pythonPath: `${root}/.runtime/venv/Scripts/python.exe`});
     const evidence = {preset, expectedSentence: /local speech recognition test/i.test(result.text),

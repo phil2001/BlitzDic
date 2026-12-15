@@ -39,7 +39,7 @@ with wave.open(target, 'wb') as stream:
     stream.setnchannels(2); stream.setsampwidth(2); stream.setframerate(rate)
     stream.writeframes(np.clip(np.rint(stereo * 32768), -32768, 32767).astype('<i2').tobytes())
 FOLDERS = {'parakeet-ultra': 'parakeet-ultra-sherpa', 'parakeet-ultra-hotwords': 'parakeet-ultra-sherpa'}
-for preset in ('whisper', 'parakeet-ultra'):
+for preset in ('whisper-turbo-de', 'parakeet-ultra'):
     request = {'action': 'transcribe-meeting', 'preset': preset,
                'modelDirectory': str(model_root / FOLDERS.get(preset, preset)), 'language': 'en',
                'audioBase64': base64.b64encode(target.getvalue()).decode('ascii'),

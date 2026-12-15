@@ -9,16 +9,15 @@ import { defaultSettings, PrivateStore } from '../src/store.js';
 
 test('only requested speech models are preset, Parakeet Ultra with hotwords first and default', () => {
   assert.deepEqual(speechPresets.map(p => p.id),
-    ['parakeet-ultra-hotwords', 'parakeet-ultra', 'parakeet-medical-de', 'whisper', 'whisper-turbo-de']);
+    ['parakeet-ultra-hotwords', 'parakeet-ultra', 'parakeet-medical-de', 'whisper-turbo-de']);
   assert.equal(defaultSpeechPreset, 'parakeet-ultra-hotwords');
   assert.equal(defaultSettings().speech.preset, defaultSpeechPreset);
 });
 
-test('both Parakeet Ultra presets share one model folder; only Whisper Turbo is downloaded', () => {
+test('both Parakeet Ultra presets share one model folder; every model is bundled', () => {
   assert.equal(presetFolder('parakeet-ultra'), presetFolder('parakeet-ultra-hotwords'));
-  assert.deepEqual(speechPresets.filter(p => p.download).map(p => p.id), ['whisper-turbo-de']);
-  const turbo = speechPresets.find(p => p.id === 'whisper-turbo-de');
-  assert.equal(presetDirectory(turbo, 'bundled', 'downloads'), join('downloads', 'whisper-turbo-de'));
+  assert.deepEqual(speechPresets.filter(p => p.download).map(p => p.id), []);
+  assert.equal(presetDirectory({ directory: 'later', download: true }, 'bundled', 'downloads'), join('downloads', 'later'));
   assert.equal(presetDirectory(speechPresets[0], 'bundled', 'downloads'), join('bundled', 'parakeet-ultra-sherpa'));
 });
 
@@ -32,9 +31,7 @@ test('every preset folder is in the model manifest; bundled ones are packaged', 
     // Windows checkouts use CRLF line endings.
     assert.equal(new RegExp(`from: models/${preset.directory}\\r?\\n`).test(builder), !preset.download, preset.id);
   }
-  // The worker checks a download against the same SHA-256 values.
-  const worker = readFileSync(new URL('../speech/worker.py', import.meta.url), 'utf8');
-  for (const [name, digest] of Object.entries(manifest['whisper-turbo-de'].sha256)) assert.ok(worker.includes(`"${name}": "${digest}"`), name);
+  assert.deepEqual(Object.keys(manifest).sort(), [...new Set(speechPresets.map(p => p.directory))].sort());
 });
 
 test('own terms and replacement spellings become hotwords', () => {
@@ -43,11 +40,12 @@ test('own terms and replacement spellings become hotwords', () => {
   assert.deepEqual(ownTerms(undefined), []);
 });
 
-test('the former default Parakeet Ultra moves once to the hotword variant', async () => {
+test('the former default moves once to the hotword variant; Whisper Small moves to Whisper Turbo', async () => {
   const plain = { encrypt: async text => Buffer.from(text), decrypt: async data => data.toString() };
   const store = (saved) => Object.assign(new PrivateStore('unused', plain), { read: async () => saved });
   assert.equal((await store({ speech: { preset: 'parakeet-ultra' } }).settings()).speech.preset, 'parakeet-ultra-hotwords');
-  assert.equal((await store({ speech: { preset: 'whisper' } }).settings()).speech.preset, 'whisper');
+  assert.equal((await store({ speech: { preset: 'whisper-turbo-de' } }).settings()).speech.preset, 'whisper-turbo-de');
+  assert.equal((await store({ speechModelLayout: 2, speech: { preset: 'whisper' } }).settings()).speech.preset, 'whisper-turbo-de');
   // Chosen again after the move: stays.
   assert.equal((await store({ speechModelLayout: 2, speech: { preset: 'parakeet-ultra' } }).settings()).speech.preset, 'parakeet-ultra');
 });
@@ -202,7 +200,7 @@ test('cancel before launch does not create a worker', () => {
 });
 
 // Explicit opt-in: real CPU inference with downloaded model weights, no mocks.
-for (const preset of ['whisper', 'parakeet-ultra', 'parakeet-ultra-hotwords']) {
+for (const preset of ['whisper-turbo-de', 'parakeet-ultra', 'parakeet-ultra-hotwords']) {
   test(`offline Windows inference: ${preset}`, { skip: process.env.BLITZDIC_ASR_TEST !== '1' }, async () => {
     const result = await runSpeech({ action: 'transcribe', preset,
       modelDirectory: resolve('models', presetFolder(preset)), audioPath: resolve('.runtime/test-speech.wav'),

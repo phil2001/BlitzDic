@@ -8,7 +8,7 @@ if (!pythonPath) throw new Error('BLITZDIC_TEST_SPEECH_EXECUTABLE must identify 
 // Do not let runtime tests accidentally succeed by resolving unbundled DLLs from
 // the same external developer-tool PATH that the build is intended to exclude.
 process.env.PATH = [resolve(process.env.SystemRoot, 'System32'), process.env.SystemRoot].join(';');
-for (const preset of ['whisper', 'parakeet-ultra', 'parakeet-ultra-hotwords']) {
+for (const preset of ['whisper-turbo-de', 'parakeet-ultra', 'parakeet-ultra-hotwords']) {
   const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${modelRoot}/${presetFolder(preset)}`,
     audioPath: `${root}/.runtime/test-speech.wav`}, {pythonPath});
   assert.match(result.text, /local speech recognition test/i);
