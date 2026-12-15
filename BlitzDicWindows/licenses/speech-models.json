@@ -1,14 +1,4 @@
 {
-  "whisper": {
-    "source": "https://huggingface.co/Systran/faster-whisper-small/tree/536b0662742c02347bc0e980a01041f333bce120",
-    "license": "MIT",
-    "sha256": {
-      "config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
-      "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
-      "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
-      "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
-    }
-  },
   "parakeet-ultra-sherpa": {
     "source": "https://huggingface.co/moondream/parakeet-ultra/tree/73175eb7aeb0d82f1e2a6b53b3aabc10a90bcd0b",
     "layout": "https://huggingface.co/selcukkubur/parakeet-ultra-mlx/tree/843a86eec74231585f784ae75c610b1884c47d9a (names and layout only)",
@@ -35,15 +25,14 @@
     }
   },
   "whisper-turbo-de": {
-    "source": "https://huggingface.co/jimmymeister/whisper-large-v3-turbo-german-ct2/tree/cf135709e07f448230f9664393be5fe338d83ab3",
-    "original": "https://huggingface.co/primeline/whisper-large-v3-turbo-german",
-    "license": "Apache-2.0",
-    "bundled": false,
+    "source": "https://huggingface.co/primeline/whisper-large-v3-turbo-german/tree/9e7012dad9247f07553aac8a99c4d50ad7c3d36d",
+    "conversion": "scripts/setup-whisper-models.py: CTranslate2 4.8.4, int8; tokenizer.json from primeLine's tokenizer",
+    "license": "Apache-2.0 (fine-tune); base model OpenAI Whisper large-v3-turbo MIT",
     "sha256": {
       "config.json": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e",
-      "model.bin": "5cbf337ed600d7c58100c131943827350ae866dfabdfb4c0ae80ef44bfe6d6e2",
+      "model.bin": "b2b6a1e9d3caa1fac3809883357bc9978418d5eef9dcfc074aaa9a4070657e43",
       "preprocessor_config.json": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
-      "tokenizer.json": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+      "tokenizer.json": "5c1bf30c9e716e1477bedef846b01be0013daecb89e9e3ef7ab89b23c178df1b",
       "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
     }
   }

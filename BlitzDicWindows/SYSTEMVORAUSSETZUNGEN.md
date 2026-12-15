@@ -3,16 +3,16 @@
 Stand: 05.11.2026. Gilt für die aktuellen BlitzDic-Vorgaben und den getesteten
 CPU-Betrieb. Die Windows-App befindet sich noch in Entwicklung.
 
-Die vollständige Windows-Ausgabe bündelt Whisper Small, Parakeet Ultra (mit und
-ohne Fachbegriffliste, eine gemeinsame Modelldatei), Parakeet Medizin DE (Mediform)
-und die Sprachlaufzeit im Installer. Nach Installation ist kein Modelldownload und
-keine separate Python-Installation nötig. Die Downloadangaben unten betreffen
-die Entwicklungsumgebung; Endnutzer laden einmal den vollständigen Installer.
-Die drei gebündelten Modelle belegen unkomprimiert etwa 1,85 GB zusätzlich zu App
-und Laufzeiten (Stand 14.12.2026, Installergröße noch nicht gemessen). Whisper
-large-v3-turbo Deutsch (ca. 1,6 GB) ist nicht enthalten und wird nur auf Klick in
-„Modelle“ nach `%LOCALAPPDATA%\BlitzDic\models` geladen. Auf einem 4-Kern-Testsystem
-brauchte es etwa 5 Sekunden pro kurzem Satz, Parakeet unter 1 Sekunde. Externe LLM-Anbieter für Schreibmodi werden separat eingerichtet.
+Die vollständige Windows-Ausgabe bündelt Parakeet Ultra (mit und ohne
+Fachbegriffliste, eine gemeinsame Modelldatei), Parakeet Medizin DE (Mediform),
+Whisper large-v3-turbo Deutsch (primeLine, int8) und die Sprachlaufzeit im
+Installer. Whisper Small ist nicht mehr enthalten. Nach Installation ist kein
+Modelldownload und keine separate Python-Installation nötig. Die Downloadangaben
+unten betreffen die Entwicklungsumgebung; Endnutzer laden einmal den vollständigen
+Installer. Die drei Modelldateien belegen unkomprimiert etwa 2,2 GB zusätzlich zu
+App und Laufzeiten (Stand 15.12.2026, Installergröße noch nicht gemessen; NSIS
+erlaubt etwa 2 GB). Whisper Turbo brauchte auf einem 4-Kern-Testsystem etwa
+5 Sekunden pro kurzem Satz, Parakeet unter 1 Sekunde. Externe LLM-Anbieter für Schreibmodi werden separat eingerichtet.
 
 Für die Ordinations-Arbeitsplätze ist ein vollständiger Installer vorgesehen,
 der auch die benötigten C++-Laufzeitdateien mitliefert. Visual Studio, Python,
@@ -25,13 +25,13 @@ eingerichtet und in BlitzDic über seine Adresse konfiguriert.
 
 | Voraussetzung | OpenAI Whisper | Parakeet Ultra (NVIDIA / Moondream) |
 |---|---|---|
-| Vorkonfiguriertes Modell | Whisper Small, mehrsprachig, faster-whisper | Parakeet Ultra 0.6B, ONNX INT8 |
+| Vorkonfiguriertes Modell | Whisper large-v3-turbo Deutsch (primeLine), faster-whisper INT8 | Parakeet Ultra 0.6B, sherpa-onnx INT8 |
 | Betriebssystem dieser Ausgabe | Windows 11, x64 | Windows 11, x64 |
 | Prozessor | Intel-/AMD-x64-Prozessor mit x86-64-v2; moderner Mehrkernprozessor empfohlen | Intel-/AMD-x64-Prozessor mit x86-64-v2; moderner Mehrkernprozessor empfohlen |
 | RAM-Empfehlung für den gesamten PC | 16 GB | 16 GB |
 | Verbindliche RAM-Mindestgrenze | Noch nicht auf kleinen PCs ermittelt | Noch nicht auf kleinen PCs ermittelt |
 | NVIDIA-Grafikkarte / CUDA | Nicht erforderlich im aktuellen CPU-Betrieb | Nicht erforderlich im aktuellen CPU-Betrieb |
-| Reine installierte Modelldateien, lokal gemessen | 486.212.372 Byte, etwa 486 MB | 670.479.254 Byte, etwa 670 MB |
+| Reine installierte Modelldateien | 819.055.893 Byte, etwa 820 MB (Linux-Build gemessen) | 670.479.254 Byte, etwa 670 MB (frühere onnx-asr-Fassung) |
 | Internet | Einmalig für den Installerdownload; danach lokale Transkription ohne Modelldownload offline | Einmalig für den Installerdownload; danach lokale Transkription ohne Modelldownload offline |
 | Audio | Mikrofon mit Windows-Zugriffserlaubnis oder Audiodatei | Mikrofon mit Windows-Zugriffserlaubnis oder Audiodatei |
 
@@ -90,6 +90,8 @@ aus der App ausgelesen. Dialekte und medizinisches Fachvokabular bleiben zu prü
 
 ### Gemessener Speicherbedarf und Laufzeit
 
+Die folgenden Messungen stammen noch von Whisper Small, das inzwischen durch
+Whisper Turbo Deutsch ersetzt ist; für Turbo fehlen Windows-Messungen.
 Der Worker aus 0.3.10-dev.9 verarbeitete eine synthetische englische WAV-Datei
 von 105,2 Sekunden. Der Test lief unter Windows 11 Pro (Build 26200) auf dem
 oben genannten PC mit 31,4 GiB sichtbarem RAM. Je Modell startete ein eigener

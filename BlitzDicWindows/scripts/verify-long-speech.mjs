@@ -26,7 +26,7 @@ for (let offset = 12; offset + 8 <= wav.length;) {
 const seconds = size / (rate * channels * bits / 8);
 assert.ok(seconds > 60 && seconds < 600, `Unexpected fixture duration: ${seconds}`);
 console.log(`Synthetic fixture: ${seconds.toFixed(1)} seconds`);
-for (const preset of ['whisper', 'parakeet-ultra']) {
+for (const preset of ['whisper-turbo-de', 'parakeet-ultra']) {
   const start = Date.now();
   const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${modelRoot}/${presetFolder(preset)}`, audioPath},
     {pythonPath});

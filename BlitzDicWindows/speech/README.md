@@ -16,10 +16,13 @@ records the tested dependency versions. The private PyAV build uses 16.0.1+blitz
 and FFmpeg 8.0.3. Its Python API is pinned to upstream 16.0.1: version
 19.0.2 removed an argument used by faster-whisper 1.2.1 and failed decoding.
 
-Download Whisper explicitly:
+Build Whisper Turbo German (CTranslate2 int8) in a separate environment:
 
 ```powershell
-'{"action":"download","preset":"whisper","modelDirectory":"models/whisper"}' | .runtime/venv/Scripts/python.exe speech/worker.py
+uv venv .runtime/whisper-export --python 3.12
+uv pip install --python .runtime/whisper-export --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+uv pip install --python .runtime/whisper-export -r scripts/whisper-export.requirements.txt
+.runtime/whisper-export/Scripts/python.exe -I scripts/setup-whisper-models.py
 ```
 
 Build the Parakeet models (Ultra, Medizin DE) in a separate environment; they
@@ -39,8 +42,11 @@ node scripts/verify-models.mjs
 | `parakeet-ultra-hotwords` (default) | sherpa-onnx, beam search + hotwords | `parakeet-ultra-sherpa` | yes |
 | `parakeet-ultra` | sherpa-onnx, greedy | `parakeet-ultra-sherpa` | yes (same files) |
 | `parakeet-medical-de` | sherpa-onnx, greedy | `parakeet-medical-de` | yes |
-| `whisper` | faster-whisper | `whisper` | yes |
-| `whisper-turbo-de` | faster-whisper | `whisper-turbo-de` | no, download on request to `%LOCALAPPDATA%\BlitzDic\models` |
+| `whisper-turbo-de` | faster-whisper, int8 | `whisper-turbo-de` | yes |
+
+Whisper Small was replaced by Whisper Turbo German (saved choice `whisper` moves to
+it). All models are bundled; the download path for presets marked `download` stays
+for later use, with SHA-256 check and a `.blitzdic-verified` marker.
 
 Hotwords (`language_options.hotwords`): own terms and the written form of own
 replacements always; with Medizinisches Deutsch also the profile's list of common
@@ -287,24 +293,21 @@ owned foreground editor. It does not relax any foreground or preheld-key guard.
 
 ## Attribution
 
-Whisper: OpenAI model, CTranslate2 export by Systran, faster-whisper runtime.
-Systran marks the bundled export MIT. OpenAI publishes its original Whisper
-repository and weights under MIT. The Transformers model card that Systran
-names as its conversion input is marked Apache-2.0. The installer preserves
-both reference license texts in `licenses/speech-models`.
+Whisper Turbo German: primeLine fine-tune (Apache-2.0) of OpenAI Whisper
+large-v3-turbo (MIT), converted to CTranslate2 int8 by
+`scripts/setup-whisper-models.py`; faster-whisper runtime. The installer
+preserves both license texts in `licenses/speech-models`.
 Parakeet Ultra and Parakeet Medical DE: NVIDIA base model (CC-BY-4.0) with
 Moondream (CC-BY-4.0) or Mediform (Apache-2.0) post-training. Neither is published
 in sherpa-onnx layout; `scripts/setup-parakeet-models.py` puts their weights into
 the sherpa-onnx export of Parakeet v3 by csukuangfj (CC-BY-4.0) and quantizes to
 INT8. Runtime: sherpa-onnx / ONNX Runtime. Whisper large-v3-turbo German
-(primeLine, Apache-2.0, CTranslate2 export by jimmymeister) is not bundled; the
-app downloads it on request.
+(primeLine, Apache-2.0) is converted to CTranslate2 int8 at build time.
 The installer build verifies the exact model files against the pinned
 SHA-256 manifest, which is included as `Speech-model-provenance.json`.
 Model source and license links:
 
-- https://huggingface.co/Systran/faster-whisper-small
-- https://huggingface.co/openai/whisper-small
+- https://huggingface.co/openai/whisper-large-v3-turbo
 - https://github.com/openai/whisper/blob/86098128c0b4f24f0e2aa2994de830614b474227/LICENSE
 - https://www.apache.org/licenses/LICENSE-2.0.txt
 - https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
@@ -312,5 +315,4 @@ Model source and license links:
 - https://huggingface.co/Mediform/parakeet-medical-de
 - https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3
 - https://huggingface.co/primeline/whisper-large-v3-turbo-german
-- https://huggingface.co/jimmymeister/whisper-large-v3-turbo-german-ct2
 - https://creativecommons.org/licenses/by/4.0/

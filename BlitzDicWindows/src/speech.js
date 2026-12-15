@@ -3,13 +3,12 @@ import { fileURLToPath } from 'node:url';
 import { basename, join } from 'node:path';
 
 // directory: folder below the model root. Both Parakeet Ultra presets share one converted model.
-// download: not in the installer; fetched on request into the user's own model folder.
+// download: not in the installer; fetched on request into the user's own model folder (none at present).
 export const speechPresets = Object.freeze([
   { id: 'parakeet-ultra-hotwords', label: 'Parakeet Ultra mit Fachbegriffliste (NVIDIA / Moondream)', engine: 'sherpa-hotwords', directory: 'parakeet-ultra-sherpa', source: 'moondream/parakeet-ultra' },
   { id: 'parakeet-ultra', label: 'Parakeet Ultra (NVIDIA / Moondream)', engine: 'sherpa', directory: 'parakeet-ultra-sherpa', source: 'moondream/parakeet-ultra' },
   { id: 'parakeet-medical-de', label: 'Parakeet Medizin DE (Mediform)', engine: 'sherpa', directory: 'parakeet-medical-de', source: 'Mediform/parakeet-medical-de' },
-  { id: 'whisper', label: 'OpenAI Whisper Small', engine: 'whisper', directory: 'whisper', source: 'Systran/faster-whisper-small' },
-  { id: 'whisper-turbo-de', label: 'Whisper large-v3-turbo Deutsch (primeLine)', engine: 'whisper', directory: 'whisper-turbo-de', source: 'primeline/whisper-large-v3-turbo-german', download: true },
+  { id: 'whisper-turbo-de', label: 'Whisper large-v3-turbo Deutsch (primeLine)', engine: 'whisper', directory: 'whisper-turbo-de', source: 'primeline/whisper-large-v3-turbo-german' },
 ].map(Object.freeze));
 
 export const defaultSpeechPreset = 'parakeet-ultra-hotwords';

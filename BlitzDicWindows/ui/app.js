@@ -477,11 +477,10 @@ const modelHints = {
   'parakeet-ultra-hotwords': 'Parakeet Ultra mit Fachbegriffliste: eigene Begriffe aus Einstellungen und bei „Medizinisches Deutsch“ häufige allgemeinmedizinische Diagnosen und Präparate werden bei der Erkennung bevorzugt (sherpa-onnx, Beam-Suche). Etwas langsamer als ohne Liste.',
   'parakeet-ultra': 'Parakeet Ultra ohne Fachbegriffliste (gleiches Modell, schnellste Variante).',
   'parakeet-medical-de': 'Parakeet v3, von Mediform auf deutsche medizinische Sprache nachtrainiert (117 h Audio). Laut Mediform 11 % statt 26 % Wortfehler auf deren Testset; unabhängig nicht geprüft.',
-  whisper: 'OpenAI Whisper Small mit Kontexthinweis für das Fachgebiet.',
-  'whisper-turbo-de': 'Whisper large-v3-turbo, von primeLine auf Deutsch nachtrainiert. Genau, aber auf dem Prozessor deutlich langsamer als Parakeet (mehrere Sekunden pro Satz). Einmaliger Download, danach lokal.',
+  'whisper-turbo-de': 'Whisper large-v3-turbo, von primeLine auf Deutsch nachtrainiert. Mit Kontexthinweis für das Fachgebiet. Genau, aber auf dem Prozessor deutlich langsamer als Parakeet (mehrere Sekunden pro Satz).',
 };
 const presetLabels = { 'parakeet-ultra-hotwords': 'Parakeet Ultra mit Fachbegriffliste', 'parakeet-ultra': 'Parakeet Ultra', 'parakeet-medical-de': 'Parakeet Medizin DE',
-  whisper: 'Whisper Small', 'whisper-turbo-de': 'Whisper Turbo Deutsch', custom: 'Eigenes Modell' };
+  'whisper-turbo-de': 'Whisper Turbo Deutsch', custom: 'Eigenes Modell' };
 let packaged = false, downloadable = new Set();
 async function updateDownload() {
   const preset = $('speech-model').value;
