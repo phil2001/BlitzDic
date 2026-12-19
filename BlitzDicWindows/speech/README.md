@@ -25,8 +25,11 @@ uv pip install --python .runtime/whisper-export -r scripts/whisper-export.requir
 .runtime/whisper-export/Scripts/python.exe -I scripts/setup-whisper-models.py
 ```
 
-Build the Parakeet models (Ultra, Medizin DE) in a separate environment; they
-are converted, not downloaded as is. About 12 GB RAM, 15 GB temporary space:
+Build the Parakeet models (Ultra, Medizin DE, Neurologie DE) in a separate
+environment; they are converted, not downloaded as is. About 12 GB RAM, 18 GB
+temporary space. Neurologie DE is gated: accept its terms on Hugging Face and set
+`HF_TOKEN` to a read token first. One model alone: append its folder name
+(`… setup-parakeet-models.py parakeet-neuro-de`).
 
 ```powershell
 uv venv .runtime/parakeet-export --python 3.12
@@ -42,6 +45,7 @@ node scripts/verify-models.mjs
 | `parakeet-ultra-hotwords` (default) | sherpa-onnx, beam search + hotwords | `parakeet-ultra-sherpa` | yes |
 | `parakeet-ultra` | sherpa-onnx, greedy | `parakeet-ultra-sherpa` | yes (same files) |
 | `parakeet-medical-de` | sherpa-onnx, greedy | `parakeet-medical-de` | yes |
+| `parakeet-neuro-de` | sherpa-onnx, greedy | `parakeet-neuro-de` | yes |
 | `whisper-turbo-de` | faster-whisper, int8 | `whisper-turbo-de` | yes |
 
 Whisper Small was replaced by Whisper Turbo German (saved choice `whisper` moves to
@@ -298,7 +302,7 @@ large-v3-turbo (MIT), converted to CTranslate2 int8 by
 `scripts/setup-whisper-models.py`; faster-whisper runtime. The installer
 preserves both license texts in `licenses/speech-models`.
 Parakeet Ultra and Parakeet Medical DE: NVIDIA base model (CC-BY-4.0) with
-Moondream (CC-BY-4.0) or Mediform (Apache-2.0) post-training. Neither is published
+Moondream (CC-BY-4.0), Mediform (Apache-2.0) or NeurologyAI (CC-BY-4.0) post-training. Neither is published
 in sherpa-onnx layout; `scripts/setup-parakeet-models.py` puts their weights into
 the sherpa-onnx export of Parakeet v3 by csukuangfj (CC-BY-4.0) and quantizes to
 INT8. Runtime: sherpa-onnx / ONNX Runtime. Whisper large-v3-turbo German
@@ -313,6 +317,7 @@ Model source and license links:
 - https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
 - https://huggingface.co/moondream/parakeet-ultra
 - https://huggingface.co/Mediform/parakeet-medical-de
+- https://huggingface.co/NeurologyAI/neuro-parakeet-mlx
 - https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3
 - https://huggingface.co/primeline/whisper-large-v3-turbo-german
 - https://creativecommons.org/licenses/by/4.0/

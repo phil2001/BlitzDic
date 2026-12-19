@@ -23,6 +23,9 @@ extraResources:
   - from: models/parakeet-medical-de
     to: models/parakeet-medical-de
     filter: ["**/*", "!.cache/**/*"]
+  - from: models/parakeet-neuro-de
+    to: models/parakeet-neuro-de
+    filter: ["**/*", "!.cache/**/*"]
   - from: dist/speech/blitzdic-speech
     to: speech-runtime
   - from: ../LICENSE

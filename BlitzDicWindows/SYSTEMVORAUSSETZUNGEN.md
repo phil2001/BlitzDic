@@ -4,12 +4,12 @@ Stand: 05.11.2026. Gilt für die aktuellen BlitzDic-Vorgaben und den getesteten
 CPU-Betrieb. Die Windows-App befindet sich noch in Entwicklung.
 
 Die vollständige Windows-Ausgabe bündelt Parakeet Ultra (mit und ohne
-Fachbegriffliste, eine gemeinsame Modelldatei), Parakeet Medizin DE (Mediform),
+Fachbegriffliste, eine gemeinsame Modelldatei), Parakeet Medizin DE (Mediform), Parakeet Neurologie DE (NeurologyAI),
 Whisper large-v3-turbo Deutsch (primeLine, int8) und die Sprachlaufzeit im
 Installer. Whisper Small ist nicht mehr enthalten. Nach Installation ist kein
 Modelldownload und keine separate Python-Installation nötig. Die Downloadangaben
 unten betreffen die Entwicklungsumgebung; Endnutzer laden einmal den vollständigen
-Installer. Die drei Modelldateien belegen unkomprimiert etwa 2,2 GB zusätzlich zu
+Installer. Die vier Modelldateien belegen unkomprimiert etwa 2,9 GB zusätzlich zu
 App und Laufzeiten (Stand 15.12.2026, Installergröße noch nicht gemessen; NSIS
 erlaubt etwa 2 GB). Whisper Turbo brauchte auf einem 4-Kern-Testsystem etwa
 5 Sekunden pro kurzem Satz, Parakeet unter 1 Sekunde. Externe LLM-Anbieter für Schreibmodi werden separat eingerichtet.

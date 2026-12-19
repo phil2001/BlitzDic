@@ -16,6 +16,8 @@ Copyright-Hinweise bleiben in LICENSE erhalten; die Git-Historie dokumentiert
   https://huggingface.co/moondream/parakeet-ultra
 - Mediform Parakeet Medical DE, medizinisches Nachtraining, Apache-2.0:
   https://huggingface.co/Mediform/parakeet-medical-de
+- NeurologyAI Neuro-Parakeet, neurologisches Nachtraining, CC-BY-4.0:
+  https://huggingface.co/NeurologyAI/neuro-parakeet-mlx
 - sherpa-onnx-Export von Parakeet v3 (k2-fsa, csukuangfj), CC-BY-4.0, als Vorlage
   für Ultra und Mediform: https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3
 - MLX-Ausgaben, nur zum Zuordnen der Gewichte beim Erstellen verwendet:
@@ -24,7 +26,7 @@ Copyright-Hinweise bleiben in LICENSE erhalten; die Git-Historie dokumentiert
 - CC-BY-4.0: https://creativecommons.org/licenses/by/4.0/
 - Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
 
-Parakeet Ultra und Parakeet Medizin DE werden beim Erstellen der App mit
+Parakeet Ultra, Parakeet Medizin DE und Parakeet Neurologie DE werden beim Erstellen der App mit
 `BlitzDicWindows/scripts/setup-parakeet-models.py` umgewandelt: Die Gewichte der
 genannten Modelle ersetzen die Gewichte des sherpa-onnx-Exports, anschließend
 INT8-Quantisierung. Die Gewichte selbst bleiben unverändert. Whisper Turbo

@@ -9,7 +9,7 @@ import { defaultSettings, PrivateStore } from '../src/store.js';
 
 test('only requested speech models are preset, Parakeet Ultra with hotwords first and default', () => {
   assert.deepEqual(speechPresets.map(p => p.id),
-    ['parakeet-ultra-hotwords', 'parakeet-ultra', 'parakeet-medical-de', 'whisper-turbo-de']);
+    ['parakeet-ultra-hotwords', 'parakeet-ultra', 'parakeet-medical-de', 'parakeet-neuro-de', 'whisper-turbo-de']);
   assert.equal(defaultSpeechPreset, 'parakeet-ultra-hotwords');
   assert.equal(defaultSettings().speech.preset, defaultSpeechPreset);
 });

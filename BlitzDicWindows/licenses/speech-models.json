@@ -24,6 +24,18 @@
       "tokens.txt": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
     }
   },
+  "parakeet-neuro-de": {
+    "source": "https://huggingface.co/NeurologyAI/neuro-parakeet-mlx/tree/4eac73b7ca1eec6ac928ab0a16ec19621a505a41",
+    "conversion": "scripts/setup-parakeet-models.py: weights placed into https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3/tree/efc50ef64e15cfa5dbe63839e997725971181cc7, int8 quantized",
+    "license": "CC-BY-4.0 (fine-tune and base model NVIDIA Parakeet TDT 0.6B v3)",
+    "sha256": {
+      "bpe.vocab": "41d5e71b3591642eff088151efd7acd4e750124cc0054c8ba9fa3245187a4804",
+      "decoder.int8.onnx": "ed66226e8497d627e457c5b0d49b7e412d7f2d495ab2412691aa7954fc1fa791",
+      "encoder.int8.onnx": "f185479b23c7cb6f714481479b447d4662b43c7971c635fab2b41dfaf0b4409e",
+      "joiner.int8.onnx": "74253efbda7f17d320e37e6168d4a0ab2c41bc9ee18673fa288d5133effbc042",
+      "tokens.txt": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+    }
+  },
   "whisper-turbo-de": {
     "source": "https://huggingface.co/primeline/whisper-large-v3-turbo-german/tree/9e7012dad9247f07553aac8a99c4d50ad7c3d36d",
     "conversion": "scripts/setup-whisper-models.py: CTranslate2 4.8.4, int8; tokenizer.json from primeLine's tokenizer",

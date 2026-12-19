@@ -8,6 +8,7 @@ export const speechPresets = Object.freeze([
   { id: 'parakeet-ultra-hotwords', label: 'Parakeet Ultra mit Fachbegriffliste (NVIDIA / Moondream)', engine: 'sherpa-hotwords', directory: 'parakeet-ultra-sherpa', source: 'moondream/parakeet-ultra' },
   { id: 'parakeet-ultra', label: 'Parakeet Ultra (NVIDIA / Moondream)', engine: 'sherpa', directory: 'parakeet-ultra-sherpa', source: 'moondream/parakeet-ultra' },
   { id: 'parakeet-medical-de', label: 'Parakeet Medizin DE (Mediform)', engine: 'sherpa', directory: 'parakeet-medical-de', source: 'Mediform/parakeet-medical-de' },
+  { id: 'parakeet-neuro-de', label: 'Parakeet Neurologie DE (NeurologyAI)', engine: 'sherpa', directory: 'parakeet-neuro-de', source: 'NeurologyAI/neuro-parakeet-mlx' },
   { id: 'whisper-turbo-de', label: 'Whisper large-v3-turbo Deutsch (primeLine)', engine: 'whisper', directory: 'whisper-turbo-de', source: 'primeline/whisper-large-v3-turbo-german' },
 ].map(Object.freeze));
 

@@ -6,7 +6,7 @@ const pythonPath = process.env.BLITZDIC_TEST_SPEECH_EXECUTABLE || `${root}/.runt
 const modelRoot = process.env.BLITZDIC_TEST_MODEL_ROOT || `${root}/models`;
 const language = process.env.BLITZDIC_TEST_LANGUAGE || '';
 const timed = process.env.BLITZDIC_TEST_WORD_TIMESTAMPS === '1';
-for (const preset of ['whisper-turbo-de', 'parakeet-ultra', 'parakeet-ultra-hotwords', 'parakeet-medical-de']) {
+for (const preset of ['whisper-turbo-de', 'parakeet-ultra', 'parakeet-ultra-hotwords', 'parakeet-medical-de', 'parakeet-neuro-de']) {
   const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${modelRoot}/${presetFolder(preset)}`,
     audioPath: `${root}/.runtime/german-speech-utf8.wav`, language, wordTimestamps: timed}, {pythonPath});
   console.log(`${preset} (synthetic German): ${result.text}`);

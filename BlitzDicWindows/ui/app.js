@@ -477,9 +477,10 @@ const modelHints = {
   'parakeet-ultra-hotwords': 'Parakeet Ultra mit Fachbegriffliste: eigene Begriffe aus Einstellungen und bei „Medizinisches Deutsch“ häufige allgemeinmedizinische Diagnosen und Präparate werden bei der Erkennung bevorzugt (sherpa-onnx, Beam-Suche). Etwas langsamer als ohne Liste.',
   'parakeet-ultra': 'Parakeet Ultra ohne Fachbegriffliste (gleiches Modell, schnellste Variante).',
   'parakeet-medical-de': 'Parakeet v3, von Mediform auf deutsche medizinische Sprache nachtrainiert (117 h Audio). Laut Mediform 11 % statt 26 % Wortfehler auf deren Testset; unabhängig nicht geprüft.',
+  'parakeet-neuro-de': 'Parakeet v3, von NeurologyAI auf deutsche neurologische Diktate nachtrainiert. Laut Hersteller 1 % Wortfehler auf dessen eigenem Datensatz; unabhängig nicht geprüft.',
   'whisper-turbo-de': 'Whisper large-v3-turbo, von primeLine auf Deutsch nachtrainiert. Mit Kontexthinweis für das Fachgebiet. Genau, aber auf dem Prozessor deutlich langsamer als Parakeet (mehrere Sekunden pro Satz).',
 };
-const presetLabels = { 'parakeet-ultra-hotwords': 'Parakeet Ultra mit Fachbegriffliste', 'parakeet-ultra': 'Parakeet Ultra', 'parakeet-medical-de': 'Parakeet Medizin DE',
+const presetLabels = { 'parakeet-ultra-hotwords': 'Parakeet Ultra mit Fachbegriffliste', 'parakeet-ultra': 'Parakeet Ultra', 'parakeet-medical-de': 'Parakeet Medizin DE', 'parakeet-neuro-de': 'Parakeet Neurologie DE',
   'whisper-turbo-de': 'Whisper Turbo Deutsch', custom: 'Eigenes Modell' };
 let packaged = false, downloadable = new Set();
 async function updateDownload() {
@@ -504,7 +505,7 @@ function updateLocation() {
   $('speech-language-hint').textContent = whisper ? (medical ?
     `Sprache fest auf Deutsch. ${profile ? 'Ein allgemeinmedizinischer Kontexthinweis mit häufigen Diagnosen und Präparaten' : 'Ein medizinischer Kontexthinweis'} und eigene Begriffe aus Einstellungen unterstützen Whisper.${dictionary} Kein separat medizinisch trainiertes Modell; Fachbegriffe, Zahlen und Einheiten prüfen.` :
     `Sprache fest auf ${language}; keine automatische Sprachauswahl.`) :
-    (medical ? `Parakeet erkennt die Sprache selbst.${dictionary} ${settings.speech.preset === 'parakeet-ultra-hotwords' ? 'Das Fachgebiet liefert hier die Fachbegriffliste.' : 'Das Fachgebiet wirkt nur bei Whisper und bei Parakeet mit Fachbegriffliste.'} ${settings.speech.preset === 'parakeet-medical-de' ? 'Medizinisch nachtrainiertes Modell' : 'Kein medizinisch trainiertes Modell'}; Fachbegriffe, Zahlen und Einheiten prüfen.` :
+    (medical ? `Parakeet erkennt die Sprache selbst.${dictionary} ${settings.speech.preset === 'parakeet-ultra-hotwords' ? 'Das Fachgebiet liefert hier die Fachbegriffliste.' : 'Das Fachgebiet wirkt nur bei Whisper und bei Parakeet mit Fachbegriffliste.'} ${['parakeet-medical-de', 'parakeet-neuro-de'].includes(settings.speech.preset) ? 'Medizinisch nachtrainiertes Modell' : 'Kein medizinisch trainiertes Modell'}; Fachbegriffe, Zahlen und Einheiten prüfen.` :
       'Parakeet erkennt die Sprache selbst. Diese Auswahl bestimmt nur, ob das medizinische Wörterbuch zur Nachkorrektur verwendet wird (bei „Medizinisches Deutsch“).');
   $('processing-location').textContent = `Spracherkennung: ${presetLabels[settings.speech.preset] ?? 'Eigenes Modell'} · ${whisper ? language : `Sprache automatisch${medical ? ' · Medizinisches Wörterbuch' : ''}`} · Lokal auf diesem Computer.`;
 }

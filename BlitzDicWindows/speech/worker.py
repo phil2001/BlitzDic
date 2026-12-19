@@ -105,6 +105,7 @@ PRESETS = {
     "parakeet-ultra": {"engine": "sherpa"},
     "parakeet-ultra-hotwords": {"engine": "sherpa-hotwords"},
     "parakeet-medical-de": {"engine": "sherpa"},
+    "parakeet-neuro-de": {"engine": "sherpa"},
 }
 
 
