@@ -6,8 +6,9 @@ const modelRoot = process.env.BLITZDIC_TEST_MODEL_ROOT || `${root}/models`;
 const pythonPath = process.env.BLITZDIC_TEST_SPEECH_EXECUTABLE || `${root}/.runtime/venv/Scripts/python.exe`;
 if (process.env.BLITZDIC_TEST_SPEECH_EXECUTABLE)
   process.env.PATH = [resolve(process.env.SystemRoot, 'System32'), process.env.SystemRoot].join(';');
-const result = await runSpeech({action: 'transcribe-speakers', preset: 'whisper-turbo-de', language: 'zh',
-  modelDirectory: `${modelRoot}/whisper-turbo-de`, diarizationDirectory: `${modelRoot}/diarization`,
+// Chinese needs a Whisper model; none is bundled any more, so pass its folder.
+const result = await runSpeech({action: 'transcribe-speakers', engine: 'whisper', language: 'zh',
+  modelDirectory: process.env.BLITZDIC_TEST_WHISPER_DIRECTORY || `${modelRoot}/whisper`, diarizationDirectory: `${modelRoot}/diarization`,
   audioPath: `${root}/.runtime/four-speakers-zh.wav`, speakerCount: 4},
   {pythonPath});
 assert.equal(result.speakerCount, 4);
