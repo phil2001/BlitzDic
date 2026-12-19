@@ -15,6 +15,8 @@ on:
   pull_request:
     paths:
       - .github/workflows/release.yml
+      - .github/workflows/ct2-ruy.yml
+      - .github/workflows/sherpa-source.yml
 permissions:
   contents: read
   actions: read
