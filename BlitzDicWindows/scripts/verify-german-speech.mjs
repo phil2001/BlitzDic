@@ -6,7 +6,7 @@ const pythonPath = process.env.BLITZDIC_TEST_SPEECH_EXECUTABLE || `${root}/.runt
 const modelRoot = process.env.BLITZDIC_TEST_MODEL_ROOT || `${root}/models`;
 const language = process.env.BLITZDIC_TEST_LANGUAGE || '';
 const timed = process.env.BLITZDIC_TEST_WORD_TIMESTAMPS === '1';
-for (const preset of ['whisper-turbo-de', 'parakeet-ultra', 'parakeet-ultra-hotwords', 'parakeet-medical-de', 'parakeet-neuro-de']) {
+for (const preset of ['parakeet-ultra', 'parakeet-ultra-hotwords', 'parakeet-medical-de', 'parakeet-neuro-de']) {
   const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${modelRoot}/${presetFolder(preset)}`,
     audioPath: `${root}/.runtime/german-speech-utf8.wav`, language, wordTimestamps: timed}, {pythonPath});
   console.log(`${preset} (synthetic German): ${result.text}`);
@@ -15,7 +15,6 @@ for (const preset of ['whisper-turbo-de', 'parakeet-ultra', 'parakeet-ultra-hotw
   assert.match(result.text, /Anna prüft die Unterlagen/i);
   assert.match(result.text, /2[.,\s]?500|zweitausendfünfhundert/i);
   assert.match(result.text, /Lieferung nach Berlin/i);
-  if (preset === 'whisper-turbo-de') assert.equal(result.language, 'de');
   if (timed) {
     assert.ok(Array.isArray(result.words) && result.words.length > 10);
     assert.match(result.words.map(word=>word.text).join(' '), /Anna prüft die Unterlagen/i);

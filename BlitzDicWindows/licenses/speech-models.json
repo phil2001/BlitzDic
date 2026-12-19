@@ -35,17 +35,5 @@
       "joiner.int8.onnx": "74253efbda7f17d320e37e6168d4a0ab2c41bc9ee18673fa288d5133effbc042",
       "tokens.txt": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
     }
-  },
-  "whisper-turbo-de": {
-    "source": "https://huggingface.co/primeline/whisper-large-v3-turbo-german/tree/9e7012dad9247f07553aac8a99c4d50ad7c3d36d",
-    "conversion": "scripts/setup-whisper-models.py: CTranslate2 4.8.4, int8; tokenizer.json from primeLine's tokenizer",
-    "license": "Apache-2.0 (fine-tune); base model OpenAI Whisper large-v3-turbo MIT",
-    "sha256": {
-      "config.json": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e",
-      "model.bin": "b2b6a1e9d3caa1fac3809883357bc9978418d5eef9dcfc074aaa9a4070657e43",
-      "preprocessor_config.json": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
-      "tokenizer.json": "5c1bf30c9e716e1477bedef846b01be0013daecb89e9e3ef7ab89b23c178df1b",
-      "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
-    }
   }
 }

@@ -1,5 +1,6 @@
 name: Build Windows speaker runtime from source
 on:
+  workflow_call:
   workflow_dispatch:
     inputs:
       reuse_run_id:

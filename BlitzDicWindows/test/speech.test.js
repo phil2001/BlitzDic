@@ -9,7 +9,7 @@ import { defaultSettings, PrivateStore } from '../src/store.js';
 
 test('only requested speech models are preset, Parakeet Ultra with hotwords first and default', () => {
   assert.deepEqual(speechPresets.map(p => p.id),
-    ['parakeet-ultra-hotwords', 'parakeet-ultra', 'parakeet-medical-de', 'parakeet-neuro-de', 'whisper-turbo-de']);
+    ['parakeet-ultra-hotwords', 'parakeet-ultra', 'parakeet-medical-de', 'parakeet-neuro-de']);
   assert.equal(defaultSpeechPreset, 'parakeet-ultra-hotwords');
   assert.equal(defaultSettings().speech.preset, defaultSpeechPreset);
 });
@@ -40,12 +40,12 @@ test('own terms and replacement spellings become hotwords', () => {
   assert.deepEqual(ownTerms(undefined), []);
 });
 
-test('the former default moves once to the hotword variant; Whisper Small moves to Whisper Turbo', async () => {
+test('the former default moves once to the hotword variant; saved Whisper choices move to the default', async () => {
   const plain = { encrypt: async text => Buffer.from(text), decrypt: async data => data.toString() };
   const store = (saved) => Object.assign(new PrivateStore('unused', plain), { read: async () => saved });
   assert.equal((await store({ speech: { preset: 'parakeet-ultra' } }).settings()).speech.preset, 'parakeet-ultra-hotwords');
-  assert.equal((await store({ speech: { preset: 'whisper-turbo-de' } }).settings()).speech.preset, 'whisper-turbo-de');
-  assert.equal((await store({ speechModelLayout: 2, speech: { preset: 'whisper' } }).settings()).speech.preset, 'whisper-turbo-de');
+  assert.equal((await store({ speech: { preset: 'whisper-turbo-de' } }).settings()).speech.preset, 'parakeet-ultra-hotwords');
+  assert.equal((await store({ speechModelLayout: 2, speech: { preset: 'whisper' } }).settings()).speech.preset, 'parakeet-ultra-hotwords');
   // Chosen again after the move: stays.
   assert.equal((await store({ speechModelLayout: 2, speech: { preset: 'parakeet-ultra' } }).settings()).speech.preset, 'parakeet-ultra');
 });
@@ -200,7 +200,7 @@ test('cancel before launch does not create a worker', () => {
 });
 
 // Explicit opt-in: real CPU inference with downloaded model weights, no mocks.
-for (const preset of ['whisper-turbo-de', 'parakeet-ultra', 'parakeet-ultra-hotwords']) {
+for (const preset of ['parakeet-ultra', 'parakeet-ultra-hotwords', 'parakeet-medical-de', 'parakeet-neuro-de']) {
   test(`offline Windows inference: ${preset}`, { skip: process.env.BLITZDIC_ASR_TEST !== '1' }, async () => {
     const result = await runSpeech({ action: 'transcribe', preset,
       modelDirectory: resolve('models', presetFolder(preset)), audioPath: resolve('.runtime/test-speech.wav'),

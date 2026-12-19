@@ -478,10 +478,9 @@ const modelHints = {
   'parakeet-ultra': 'Parakeet Ultra ohne Fachbegriffliste (gleiches Modell, schnellste Variante).',
   'parakeet-medical-de': 'Parakeet v3, von Mediform auf deutsche medizinische Sprache nachtrainiert (117 h Audio). Laut Mediform 11 % statt 26 % Wortfehler auf deren Testset; unabhängig nicht geprüft.',
   'parakeet-neuro-de': 'Parakeet v3, von NeurologyAI auf deutsche neurologische Diktate nachtrainiert. Laut Hersteller 1 % Wortfehler auf dessen eigenem Datensatz; unabhängig nicht geprüft.',
-  'whisper-turbo-de': 'Whisper large-v3-turbo, von primeLine auf Deutsch nachtrainiert. Mit Kontexthinweis für das Fachgebiet. Genau, aber auf dem Prozessor deutlich langsamer als Parakeet (mehrere Sekunden pro Satz).',
 };
 const presetLabels = { 'parakeet-ultra-hotwords': 'Parakeet Ultra mit Fachbegriffliste', 'parakeet-ultra': 'Parakeet Ultra', 'parakeet-medical-de': 'Parakeet Medizin DE', 'parakeet-neuro-de': 'Parakeet Neurologie DE',
-  'whisper-turbo-de': 'Whisper Turbo Deutsch', custom: 'Eigenes Modell' };
+  custom: 'Eigenes Modell' };
 let packaged = false, downloadable = new Set();
 async function updateDownload() {
   const preset = $('speech-model').value;

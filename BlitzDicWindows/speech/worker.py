@@ -101,7 +101,6 @@ class SherpaModel:
 
 PRESETS = {
     # Built in the installer by scripts/setup-*-models.py; nothing is downloaded at run time.
-    "whisper-turbo-de": {"engine": "whisper"},
     "parakeet-ultra": {"engine": "sherpa"},
     "parakeet-ultra-hotwords": {"engine": "sherpa-hotwords"},
     "parakeet-medical-de": {"engine": "sherpa"},

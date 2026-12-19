@@ -6,7 +6,7 @@ const pythonPath = process.env.BLITZDIC_TEST_SPEECH_EXECUTABLE || `${root}/.runt
 const modelRoot = process.env.BLITZDIC_TEST_MODEL_ROOT || `${root}/models`;
 for (const extension of ['m4a', 'webm']) {
   const audioPath = `${process.env.BLITZDIC_TEST_AUDIO_FORMAT_DIRECTORY || `${root}/.runtime/audio-format-fixtures`}/speech.${extension}`;
-  for (const preset of ['whisper-turbo-de', 'parakeet-ultra']) {
+  for (const preset of ['parakeet-ultra']) {
     const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${modelRoot}/${presetFolder(preset)}`, audioPath}, {pythonPath});
     assert.match(result.text, /local speech recognition test/i);
     console.log(`PASS: ${extension} -> ${preset} -> expected speech`);

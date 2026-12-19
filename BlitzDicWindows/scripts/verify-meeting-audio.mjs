@@ -27,9 +27,9 @@ try {
     await page.locator('#meeting-diarize').check();
     await page.locator('#meeting-speaker-count').selectOption({label: '1'});
   }
-  const presets = process.env.BLITZDIC_TEST_PRESET ? [process.env.BLITZDIC_TEST_PRESET] : ['whisper-turbo-de', 'parakeet-ultra'];
+  const presets = process.env.BLITZDIC_TEST_PRESET ? [process.env.BLITZDIC_TEST_PRESET] : ['parakeet-ultra'];
   for (const preset of presets) {
-    assert.ok(['whisper-turbo-de', 'parakeet-ultra', 'parakeet-ultra-hotwords', 'parakeet-medical-de', 'parakeet-neuro-de'].includes(preset));
+    assert.ok(['parakeet-ultra', 'parakeet-ultra-hotwords', 'parakeet-medical-de', 'parakeet-neuro-de'].includes(preset));
     await page.evaluate(async preset => {
       const {settings} = await window.blitz.load(); settings.speech.preset = preset; settings.speech.language = 'en';
       await window.blitz.settings(settings); document.querySelector('#meeting-transcript').value = '';

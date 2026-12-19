@@ -1,6 +1,7 @@
 name: Build Windows Whisper runtime with Ruy
 on:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:

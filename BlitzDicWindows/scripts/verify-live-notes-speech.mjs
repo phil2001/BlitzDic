@@ -43,7 +43,7 @@ const server=createServer(async(req,res)=>{
 });
 server.listen(0,'127.0.0.1');await once(server,'listening');
 try {
- for(const preset of ['whisper-turbo-de','parakeet-ultra']){
+ for(const preset of ['parakeet-ultra']){
   const settings=defaultSettings();settings.speech.preset=preset;settings.speech.language='en';
   settings.provider={provider:'custom',location:'local',baseURL:`http://127.0.0.1:${server.address().port}/v1`,model:'live-fixture'};
   const live=new LiveNotes({modelRoot:resolve(resources,'models'),pythonPath:resolve(resources,'speech-runtime/blitzdic-speech.exe')});

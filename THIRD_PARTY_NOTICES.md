@@ -6,10 +6,6 @@ Copyright-Hinweise bleiben in LICENSE erhalten; die Git-Historie dokumentiert
 
 ## In der Windows-Ausgabe verwendete Sprachmodelle
 
-- OpenAI Whisper large-v3-turbo als Grundlage, MIT: https://github.com/openai/whisper
-  https://huggingface.co/openai/whisper-large-v3-turbo
-- primeLine Whisper large-v3-turbo German, Nachtraining auf Deutsch, Apache-2.0:
-  https://huggingface.co/primeline/whisper-large-v3-turbo-german
 - NVIDIA Parakeet TDT 0.6B v3 als Grundlage, CC-BY-4.0:
   https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
 - Moondream Parakeet Ultra, Nachtraining, CC-BY-4.0:
@@ -19,7 +15,7 @@ Copyright-Hinweise bleiben in LICENSE erhalten; die Git-Historie dokumentiert
 - NeurologyAI Neuro-Parakeet, neurologisches Nachtraining, CC-BY-4.0:
   https://huggingface.co/NeurologyAI/neuro-parakeet-mlx
 - sherpa-onnx-Export von Parakeet v3 (k2-fsa, csukuangfj), CC-BY-4.0, als Vorlage
-  für Ultra und Mediform: https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3
+  für Ultra, Mediform und NeurologyAI: https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3
 - MLX-Ausgaben, nur zum Zuordnen der Gewichte beim Erstellen verwendet:
   https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v3 und
   https://huggingface.co/selcukkubur/parakeet-ultra-mlx
@@ -29,9 +25,9 @@ Copyright-Hinweise bleiben in LICENSE erhalten; die Git-Historie dokumentiert
 Parakeet Ultra, Parakeet Medizin DE und Parakeet Neurologie DE werden beim Erstellen der App mit
 `BlitzDicWindows/scripts/setup-parakeet-models.py` umgewandelt: Die Gewichte der
 genannten Modelle ersetzen die Gewichte des sherpa-onnx-Exports, anschließend
-INT8-Quantisierung. Die Gewichte selbst bleiben unverändert. Whisper Turbo
-Deutsch wird mit `BlitzDicWindows/scripts/setup-whisper-models.py` nach
-CTranslate2 (INT8) umgewandelt.
+INT8-Quantisierung. Die Gewichte selbst bleiben unverändert. Seit Version 1.0.5
+enthält die Windows-Ausgabe kein Whisper-Modell mehr; eigene Whisper-Modelle
+lassen sich weiterhin als eigener Modellordner einbinden.
 
 Es besteht keine behauptete Unterstützung oder Empfehlung durch die genannten
 Herausgeber.

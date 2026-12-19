@@ -10,7 +10,7 @@ const executablePath = process.env.BLITZDIC_TEST_EXECUTABLE;
 if (!executablePath) throw new Error('BLITZDIC_TEST_EXECUTABLE muss auf die installierte BlitzDic.exe zeigen.');
 const resources = resolve(dirname(executablePath), 'resources');
 const licenseRoot = resolve(resources, 'licenses/dependencies');
-for (const relative of ['models/whisper-turbo-de/model.bin', 'models/parakeet-ultra-sherpa/encoder.int8.onnx',
+for (const relative of ['models/parakeet-ultra-sherpa/encoder.int8.onnx',
   'models/parakeet-ultra-sherpa/decoder.int8.onnx', 'models/parakeet-ultra-sherpa/joiner.int8.onnx',
   'models/parakeet-medical-de/encoder.int8.onnx', 'models/parakeet-neuro-de/encoder.int8.onnx', 'speech-runtime/blitzdic-speech.exe',
   'speech-runtime/_internal/blitzdic-uia.exe', 'licenses/dependencies/inventory.json'])
@@ -229,7 +229,7 @@ try {
   assert.equal(await app.evaluate(() => globalThis.blitzLicenseTestPath), resolve(resources, 'licenses'));
   console.log('PASS: bundled corresponding FFmpeg source, clean runtime inventory and scoped license-folder button');
   await page.locator('nav button[data-page="dictation"]').click();
-  for (const preset of ['whisper-turbo-de', 'parakeet-ultra']) {
+  for (const preset of ['parakeet-ultra']) {
     await page.evaluate(async preset => {
       const {settings} = await window.blitz.load(); settings.speech.preset = preset;
       await window.blitz.settings(settings);

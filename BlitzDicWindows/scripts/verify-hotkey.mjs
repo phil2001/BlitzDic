@@ -8,7 +8,7 @@ import {runSpeech} from '../src/speech.js';
 
 const root = resolve(import.meta.dirname, '..');
 const env = {...process.env}; delete env.ELECTRON_RUN_AS_NODE;
-const preset = process.env.BLITZDIC_TEST_PRESET || 'whisper-turbo-de';
+const preset = process.env.BLITZDIC_TEST_PRESET || 'parakeet-ultra';
 const executablePath = process.env.BLITZDIC_TEST_EXECUTABLE;
 const externalInput = process.env.BLITZDIC_TEST_EXTERNAL_INPUT === '1';
 const hold = process.env.BLITZDIC_TEST_HOLD === '1';
@@ -17,7 +17,7 @@ const cancelRewrite = process.env.BLITZDIC_TEST_ESCAPE_CANCEL === '1';
 const cancelSpeech = process.env.BLITZDIC_TEST_ESCAPE_CANCEL_ASR === '1';
 assert.ok(!cancelRewrite || escape, 'Cancellation fixture requires Escape control');
 assert.ok(!cancelSpeech || (escape && !cancelRewrite), 'ASR cancellation requires Escape without the rewrite fixture');
-assert.ok(['whisper-turbo-de', 'parakeet-ultra', 'parakeet-ultra-hotwords', 'parakeet-medical-de', 'parakeet-neuro-de'].includes(preset));
+assert.ok(['parakeet-ultra', 'parakeet-ultra-hotwords', 'parakeet-medical-de', 'parakeet-neuro-de'].includes(preset));
 const appRule = process.env.BLITZDIC_TEST_APP_RULE === '1';
 const explicitMode = process.env.BLITZDIC_TEST_EXPLICIT_MODE || '';
 assert.ok(!explicitMode || (appRule && ['clean', 'calm', 'emoji'].includes(explicitMode)));
