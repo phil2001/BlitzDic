@@ -372,6 +372,12 @@ uv pip install --python .runtime/venv/Scripts/python.exe pyinstaller==6.22.3
 npm.cmd run build:win
 ```
 
+Auf GitHub baut der Workflow **Build Windows installer** (`.github/workflows/release.yml`)
+denselben Installer. Von Hand gestartet mit „publish“ lädt er ihn als Release hoch.
+Er braucht das Repository-Secret `HF_TOKEN` (Lesetoken für das geschützte Modell
+NeurologyAI/neuro-parakeet-mlx) und nimmt die Versionsnummer aus `package.json`
+sowie den Text aus `docs/release-notes/<Version>.md`.
+
 Der Build erstellt neue Ordner mit Zeitstempel unter `build/` und `dist/`, sammelt Lizenztexte und baut die Sprachlaufzeit automatisch. Vorhandene Builds bleiben erhalten. Das Lizenzinventar nennt verbleibende Prüfungen ausdrücklich.
 
 Die beiden großen Sprachmodelle sind keine Git-Dateien; der Installer übernimmt

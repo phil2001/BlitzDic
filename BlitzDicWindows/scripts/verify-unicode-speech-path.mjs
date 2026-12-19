@@ -9,7 +9,7 @@ const directory = `${root}/.runtime/unicode-import-${Date.now()}`;
 await mkdir(directory);
 const audioPath = `${directory}/Grüße 🌍.wav`;
 await copyFile(`${root}/.runtime/test-speech.wav`, audioPath);
-for (const preset of ['whisper-turbo-de', 'parakeet-ultra', 'parakeet-ultra-hotwords']) {
+for (const preset of ['parakeet-ultra', 'parakeet-ultra-hotwords']) {
   const result = await runSpeech({action: 'transcribe', preset, modelDirectory: `${modelRoot}/${presetFolder(preset)}`, audioPath}, {pythonPath});
   assert.match(result.text, /local speech recognition test/i);
   console.log(`PASS: ${preset} imports a UTF-8 path with umlauts, space and emoji`);

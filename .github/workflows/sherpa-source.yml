@@ -1,5 +1,6 @@
 name: Build Windows speaker runtime from source
 on:
+  workflow_call:
   workflow_dispatch:
     inputs:
       reuse_run_id:
@@ -60,10 +61,14 @@ jobs:
           Copy-Item sherpa-source/dist/*.whl sherpa-wheel/
           git -C sherpa-source diff -- setup.py MANIFEST.in cmake/cmake_extension.py |
             Set-Content -Encoding utf8 sherpa-wheel/packaging-changes.patch
-          $mainCaches = @(Get-ChildItem sherpa-source/build -Recurse -Filter CMakeCache.txt |
-            Where-Object { $_.FullName -notmatch '[\\/]_deps[\\/]' })
-          if ($mainCaches.Count -ne 1) { throw 'Expected exactly one top-level CMake cache' }
-          Copy-Item $mainCaches[0].FullName sherpa-wheel/CMakeCache.txt
+          # setup.py configures the top-level project in this folder (see "-B" in its log);
+          # other CMakeCache.txt files below build/ belong to nested sub-builds.
+          $mainCache = 'sherpa-source/build/temp.win-amd64-cpython-312/Release/CMakeCache.txt'
+          if (!(Test-Path -LiteralPath $mainCache)) {
+            Get-ChildItem sherpa-source/build -Recurse -Filter CMakeCache.txt | ForEach-Object FullName
+            throw 'Top-level CMake cache not found'
+          }
+          Copy-Item -LiteralPath $mainCache sherpa-wheel/CMakeCache.txt
           $wheel = Get-ChildItem sherpa-wheel/*.whl | Select-Object -First 1
           @(
             'Experimental Windows x64 speaker runtime built from source.'

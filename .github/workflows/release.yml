@@ -1,0 +1,194 @@
+name: Build Windows installer
+# Builds the complete installer like the manual build in README.md and, when
+# started by hand with "publish", uploads it as a GitHub release.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Release mit Installer veröffentlichen (sonst nur als Artefakt)
+        type: boolean
+        default: false
+      prerelease:
+        description: Als Vorabversion markieren (die App bietet sie nicht als Update an)
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .github/workflows/ct2-ruy.yml
+      - .github/workflows/sherpa-source.yml
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ruy:
+    uses: ./.github/workflows/ct2-ruy.yml
+  speaker:
+    uses: ./.github/workflows/sherpa-source.yml
+  installer:
+    needs: [ruy, speaker]
+    runs-on: windows-2025
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: BlitzDicWindows
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      UV_PYTHON_PREFERENCE: only-managed
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: BlitzDicWindows/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m pip install 'uv==0.14.0'
+          npm ci
+          node node_modules/electron/install.js
+          New-Item -ItemType Directory -Force .runtime | Out-Null
+      - uses: actions/download-artifact@v8
+        with:
+          name: ctranslate2-ruy-windows-cp312
+          path: BlitzDicWindows/.runtime/artifacts/ruy
+      - uses: actions/download-artifact@v8
+        with:
+          name: sherpa-windows-source-cp312
+          path: BlitzDicWindows/.runtime/artifacts/speaker
+
+      # Clean FFmpeg/PyAV wheel (licenses/native/BUILD_FFMPEG.md).
+      - name: Restore clean FFmpeg wheel
+        id: ffmpeg-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            BlitzDicWindows/.runtime/native-wheels
+          key: ffmpeg-lgpl-${{ hashFiles('BlitzDicWindows/scripts/build-ffmpeg-lgpl.sh', 'BlitzDicWindows/scripts/relink-pyav-lgpl.py') }}
+      - name: Build clean FFmpeg wheel
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          function Get-Checked($url, $file, $sha) {
+            New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
+            Invoke-WebRequest -Uri $url -OutFile $file
+            if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $sha.ToUpperInvariant()) { throw "SHA-256 stimmt nicht: $url" }
+          }
+          Get-Checked 'https://ffmpeg.org/releases/ffmpeg-8.0.3.tar.xz' '.runtime/native-provenance/ffmpeg-8.0.3.tar.xz' '6136812ea6d4e68bdba27e33c2a94382711cdf4f8602ffef056ff792bd6f9818'
+          Get-Checked 'https://files.pythonhosted.org/packages/15/37/c7811eca0f318d5fd3212f7e8c3d8335f75a54907c97a89213dc580b8056/av-16.0.1-cp312-cp312-win_amd64.whl' '.runtime/native-provenance/av-16.0.1-cp312-cp312-win_amd64.whl' '0c669b6b6668c8ae74451c15ec6d6d8a36e4c3803dc5d9910f607a174dd18f17'
+          Get-Checked 'https://github.com/msys2/msys2-installer/releases/download/2026-09-27/msys2-base-x86_64-20260927.tar.xz' '.runtime/downloads/msys2-base-x86_64-20260927.tar.xz' 'ea2f31a0b6ade63914ce441ffb022f0f6aa96982bfefa2326460a26d5fb01322'
+          $toolchain = '.runtime/toolchains/msys2-20260927'
+          New-Item -ItemType Directory -Force $toolchain | Out-Null
+          # Windows' own tar (libarchive) reads .tar.xz; Git's tar on PATH would not.
+          & "$env:SystemRoot/System32/tar.exe" -xf .runtime/downloads/msys2-base-x86_64-20260927.tar.xz -C $toolchain
+          $bash = "$toolchain/msys64/usr/bin/bash.exe"
+          $env:MSYSTEM = 'UCRT64'
+          $env:CHERE_INVOKING = 'yes'
+          & $bash -lc 'true'
+          # The first update may replace the core and end the shell early; the second finishes it.
+          $PSNativeCommandUseErrorActionPreference = $false
+          & $bash -lc 'pacman --noconfirm -Syuu'
+          $PSNativeCommandUseErrorActionPreference = $true
+          & $bash -lc 'pacman --noconfirm -Syuu'
+          & $bash -lc 'pacman --noconfirm -Syu --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm make diffutils'
+          & $bash -lc 'bash scripts/build-ffmpeg-lgpl.sh "$PWD/.runtime/native-build/ffmpeg-lgpl-run1"'
+          uv venv --python 3.12.12 .runtime/relink
+          uv pip install --python .runtime/relink/Scripts/python.exe 'pefile==2024.8.26'
+          .runtime/relink/Scripts/python.exe scripts/relink-pyav-lgpl.py .runtime/native-build/ffmpeg-lgpl-run1 .runtime/native-wheels
+
+      - name: Speech runtime environment
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:UV_PYTHON_INSTALL_DIR = "$PWD/.runtime/python"
+          $output = ./scripts/setup-speech.ps1 -RuyArtifactDirectory .runtime/artifacts/ruy -SpeakerArtifactDirectory .runtime/artifacts/speaker
+          $output
+          $python = ($output | Select-String -Pattern '^Spracherkennung bereit: (.+)$').Matches[0].Groups[1].Value
+          uv pip install --python $python 'pyinstaller==6.22.3'
+          "BLITZDIC_BUILD_PYTHON=$((Resolve-Path $python).Path)" >> $env:GITHUB_ENV
+      - name: Speaker models
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          & $env:BLITZDIC_BUILD_PYTHON scripts/setup-diarization.py
+
+      # Parakeet Ultra, Medizin DE and Neurologie DE, converted and checked against licenses/speech-models.json.
+      - name: Restore speech models
+        id: model-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            BlitzDicWindows/models/parakeet-ultra-sherpa
+            BlitzDicWindows/models/parakeet-medical-de
+            BlitzDicWindows/models/parakeet-neuro-de
+          key: parakeet-models-${{ hashFiles('BlitzDicWindows/licenses/speech-models.json', 'BlitzDicWindows/scripts/setup-parakeet-models.py', 'BlitzDicWindows/scripts/export-parakeet-weights.py', 'BlitzDicWindows/scripts/parakeet-export.requirements.txt') }}
+      - name: Build speech models
+        if: steps.model-cache.outputs.cache-hit != 'true'
+        env:
+          # NeurologyAI/neuro-parakeet-mlx is gated: read token of an account that accepted its terms.
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if (!$env:HF_TOKEN) { throw 'Repository-Secret HF_TOKEN fehlt (Lesetoken für NeurologyAI/neuro-parakeet-mlx).' }
+          uv venv --python 3.12.12 .runtime/parakeet-export
+          uv pip install --python .runtime/parakeet-export/Scripts/python.exe -r scripts/parakeet-export.requirements.txt
+          .runtime/parakeet-export/Scripts/python.exe -I scripts/setup-parakeet-models.py
+          node scripts/verify-models.mjs
+
+      - name: Build installer
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm run build:win
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $installer = Get-ChildItem dist -Recurse -File -Filter "BlitzDic Setup $version.exe" | Select-Object -First 1
+          if (!$installer) { throw 'Installer nicht gefunden.' }
+          $size = $installer.Length
+          "Installer: $($installer.FullName) ($([math]::Round($size / 1GB, 2)) GB)"
+          # NSIS and GitHub release assets both stop at 2 GiB.
+          if ($size -ge 2GB) { throw "Installer ist größer als 2 GiB: $size Bytes" }
+          New-Item -ItemType Directory release | Out-Null
+          Copy-Item -LiteralPath $installer.FullName "release/BlitzDic.Setup.$version.exe"
+          $hash = (Get-FileHash "release/BlitzDic.Setup.$version.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  BlitzDic.Setup.$version.exe" | Set-Content -Encoding ascii -NoNewline release/SHA256SUMS.txt
+          "VERSION=$version" >> $env:GITHUB_ENV
+          "### BlitzDic $version`n`nInstaller: $([math]::Round($size / 1GB, 2)) GB`n`nSHA-256: ``$hash``" >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BlitzDic-Setup-${{ env.VERSION }}
+          path: BlitzDicWindows/release/
+          if-no-files-found: error
+          retention-days: 5
+          compression-level: 0
+
+  publish:
+    needs: installer
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        run: echo "version=$(jq -r .version BlitzDicWindows/package.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        with:
+          name: BlitzDic-Setup-${{ steps.version.outputs.version }}
+          path: release
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          notes="docs/release-notes/$VERSION.md"
+          test -f "$notes"
+          flag=""
+          if [ "$PRERELEASE" = "true" ]; then flag="--prerelease"; fi
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "BlitzDic $VERSION" --notes-file "$notes" $flag \
+            "release/BlitzDic.Setup.$VERSION.exe" release/SHA256SUMS.txt

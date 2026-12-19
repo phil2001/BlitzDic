@@ -60,8 +60,8 @@ export class PrivateStore {
     if (!medicalProfiles.includes(speech.medicalProfile)) speech.medicalProfile = defaults.speech.medicalProfile;
     // The former default Parakeet Ultra moves once to the new default with the hotword list.
     if ((saved.speechModelLayout ?? 1) < 2 && speech.preset === 'parakeet-ultra') speech.preset = defaults.speech.preset;
-    // Whisper Small was replaced by Whisper large-v3-turbo Deutsch.
-    if (speech.preset === 'whisper') speech.preset = 'whisper-turbo-de';
+    // Whisper Small and later Whisper Turbo Deutsch were removed; their choice moves to the default.
+    if (['whisper', 'whisper-turbo-de'].includes(speech.preset)) speech.preset = defaults.speech.preset;
     // Untouched former defaults move to the new keys once; own shortcuts stay as they are.
     const legacy = (saved.shortcutLayout ?? 1) < 2 && saved.shortcuts &&
       Object.entries(legacyShortcuts).every(([mode, value]) => saved.shortcuts[mode] === value);

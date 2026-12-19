@@ -45,7 +45,7 @@ else app.whenReady().then(async () => {
   if (installed) { try { autostart((await store.settings()).startWithWindows); } catch {} }
   const pythonPath = app.isPackaged ? join(process.resourcesPath, 'speech-runtime/blitzdic-speech.exe') : join(root, '.runtime/venv/Scripts/python.exe');
   const modelRoot = app.isPackaged ? join(process.resourcesPath, 'models') : join(root, 'models');
-  // Models that are not in the installer (Whisper Turbo) are downloaded on request to the local,
+  // Models that are not in the installer (none at present) are downloaded on request to the local,
   // non-roaming profile; the installation folder may not be writable.
   const downloadRoot = app.isPackaged ? join(process.env.LOCALAPPDATA || app.getPath('userData'), 'BlitzDic', 'models') : modelRoot;
   const speakerModelsAvailable = () => Promise.all(['model.int8.onnx', 'nemo_en_titanet_small.onnx']

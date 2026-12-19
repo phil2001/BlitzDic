@@ -14,14 +14,14 @@ extraResources:
     filter: ["model.int8.onnx", "nemo_en_titanet_small.onnx"]
   - from: licenses/diarization
     to: licenses/diarization
-  - from: models/whisper-turbo-de
-    to: models/whisper-turbo-de
-    filter: ["**/*", "!.cache/**/*"]
   - from: models/parakeet-ultra-sherpa
     to: models/parakeet-ultra-sherpa
     filter: ["**/*", "!.cache/**/*"]
   - from: models/parakeet-medical-de
     to: models/parakeet-medical-de
+    filter: ["**/*", "!.cache/**/*"]
+  - from: models/parakeet-neuro-de
+    to: models/parakeet-neuro-de
     filter: ["**/*", "!.cache/**/*"]
   - from: dist/speech/blitzdic-speech
     to: speech-runtime
